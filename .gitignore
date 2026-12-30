@@ -1,0 +1,7 @@
+projects/*
+!projects/_template/
+__pycache__/
+*.mp4
+*.wav
+*.mov
+.env
