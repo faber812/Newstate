@@ -67,7 +67,8 @@ class Film:
             for b in (0,5):
                 t=(j+.5-b)/16.
                 if not 0<t<1: continue
-                R=26+1150*t**.72; w=16+46*t; q=(r-R)/w; e=np.exp(-q*q); k=(1-t)**1.3; D+=k*30*e*q*1.6; G+=k*.22*(np.exp(-((q-.5)*1.6)**2)-.6*np.exp(-((q+.6)*1.6)**2))
+                R=26+1150*t**.72; w=16+46*t; q=(r-R)/w; e=np.exp(-q*q); k=(1-t)**1.3; D+=k*8*e*q*1.6; G+=k*.22*(np.exp(-((q-.5)*1.6)**2)-.6*np.exp(-((q+.6)*1.6)**2))
+            u=np.clip((pixel(min(i,87),HEADP-np.float64([0,0,1.45]))[1]*W/1920-6-yy)*1920/W/64,0,1); u=u*u*(3-2*u); D*=u; G*=.3+.7*u      # the wave is in the air: the ground does not bend
             if D.any(): k=W/1920; o=cv2.remap(o,(xx-dx/r*D*k).astype(np.float32),(yy-dy/r*D*k).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*(1+G[...,None])
             f=math.exp(-j/2.1); g=(np.exp(-(r/(34+26*j))**1.2)+.8*np.exp(-np.abs(dy)/(3.2+j))*np.exp(-np.abs(dx)/(230+40*j)))[...,None]*f; o=o+g*np.float32([2.6,2.1,1.5])
         o=bloom(o,.95,.35); z=i-80
