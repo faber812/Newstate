@@ -6,11 +6,14 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 ## What the creator always wants
 - The whole game frame, stretched to 1920x1080. Never crop the sides, never zoom the gameplay.
 - Song from the very first frame, from the word they name, not trimmed after it. Sound is the song and the game only: voice chat and old music come out of the recording, shots stay.
-- The first moment plays whole. Every kill is seen from the first shot to the feed line and the caption.
+- Fights play whole. Only the blurred joins baked into the recording go; a scene cut down to a stub gets rejected. Every kill is seen from the first shot to the feed line and the caption, and both stay readable under any effect.
+- Best opening so far: the camera falls from the map in 3D right onto the creator driving, then the first fight starts.
+- Kill effects and transitions as in the best edits: the enemy alone in red in a white world, light running over the real surfaces, flowers and petals, one bullet shot in full 3D. Each is a scene of its own, built properly, never a stock overlay.
 - One big idea of scale made of real things: the map, the light, the camera. Nothing drawn on top that looks cheaper than the game: falling blocks were rejected.
 - Calm, bright, few effects. It should not look heavily edited.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
 - 10-15 s for a trial, and the last picture gives viewers something to answer in the comments.
+- On the island map School reads 67 and Pochinki reads 69. They are names like the others: same size and colour, no joke or question built on them.
 - The "WHERE NEXT?" series: fights joined by island flights through clouds, shown places gold, the rest white. Viewers name the next one.
 
 ## Rules for this repository

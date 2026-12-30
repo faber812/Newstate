@@ -3,8 +3,9 @@
   python -m studio.mix mix.json --out mix.wav
 mix.json: {"length":46.2,"song":{"file":"song.wav","in":12.0,"gain_db":0},
   "game":[{"file":"src.wav","in":31.20,"out":33.05,"at":4.10,"gain_db":-2,"fade":0.03}, ...],
-  "duck_db":3,"lufs":-11,"peak_db":-1.2}
+  "duck_db":3,"dips":[[9.02,4,0.06,0.18], ...],"lufs":-11,"peak_db":-1.2}
 `at` is where the clip lands in the finished video. The song dips by duck_db under loud game hits.
+`dips` give a kill its punch where the song is dense: second, dB, how long it holds, how long it takes to come back.
 """
 import argparse, json
 import numpy as np, pyloudnorm, soundfile as sf
@@ -25,7 +26,9 @@ def mix(j):
     fo = int(j.get('fade_out', .25) * SR); song[:, -fo:] *= np.linspace(1, 0, fo) ** 1.5; game = np.zeros_like(song)
     for c in j.get('game', []):
         y = sound(c['file'], SR, start=c['in'], dur=c['out'] - c['in']); f = min(int(c.get('fade', .03) * SR), y.shape[1] // 2); r = np.linspace(0, 1, f); y[:, :f] *= r; y[:, -f:] *= r[::-1]; i = int(round(c['at'] * SR)); y = y[:, :max(N - i, 0)]; game[:, i:i + y.shape[1]] += y * 10 ** (c.get('gain_db', 0) / 20)
-    env = uniform_filter1d(maximum_filter1d(np.abs(game).max(0), int(.05 * SR)), int(.03 * SR)); duck = 10 ** (-j.get('duck_db', 3) * np.clip(env / .35, 0, 1) / 20); x = song * duck + game
+    env = uniform_filter1d(maximum_filter1d(np.abs(game).max(0), int(.05 * SR)), int(.03 * SR)); duck = 10 ** (-j.get('duck_db', 3) * np.clip(env / .35, 0, 1) / 20)
+    for t, db, h, r in j.get('dips', []): a, b = max(int((t - .008) * SR), 0), min(int((t + h + r) * SR), N); duck[a:b] *= 10 ** (np.interp(np.arange(a, b) / SR - t, [-.008, 0, h, h + r], [0, -db, -db, 0]) / 20)
+    x = song * duck + game
     m = pyloudnorm.Meter(SR); t = j.get('lufs', -11)
     for _ in range(4): x = limit(x * 10 ** ((t - m.integrated_loudness(x.T)) / 20), j.get('peak_db', -1.2))
     return x.astype(np.float32), m.integrated_loudness(x.T), 20 * np.log10(np.abs(resample_poly(x, 4, 1, axis=1)).max())

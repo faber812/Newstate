@@ -14,8 +14,10 @@ Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always
    - `studio.island` ready flights: `hop` from one fight to the next, `finale` with the whole island; places already shown are gold, so a series fills the island
    - `studio.world` renders them over real terrain, names lying on the ground, clouds to fly through
    - `studio.cut` shot list with exact frames, speed ramps and cloud transitions (`cloud_in`, `cloud_out`)
-   - `studio.slowmo` true in-between frames for the best kill, `studio.freeze` camera move inside a frozen frame
+   - `studio.slowmo` true in-between frames for the best kill, `studio.retime` any speed curve (also repairs recordings that stutter), `studio.freeze` camera move inside a frozen frame
+   - `studio.bloom` with `studio.raster` flowers that grow over the ground round a kill and burst into petals; the same renderer lights any 3D object put into the game picture
    - `studio.gamesound` shots without voices and old music, `studio.mix` song plus game, loudness and peaks
+   For anything longer than 20 s render in pieces of one beat (36 frames at 100 BPM), one file each: a correction then costs one piece, not the film.
 7. **Check.** `$PY -m studio.qa final.mp4 --kills a,b --sheet qa.jpg` must pass. Then look at every seam and every kill frame by frame, and at the first and last picture at full size.
 8. **Critic.** If the user allows subagents, run `critic` on the finished file. Otherwise go through `.claude/agents/critic.md` yourself.
 9. **Send** the file with one or two sentences: what the idea is, what was checked, what only their ear can judge. Offer the next step, not a menu.
@@ -23,6 +25,15 @@ Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always
 Traps already paid for:
 - The recorder drops frames and lags in sound. Shots belong on the frames where the ammo counter drops.
 - A frame the recorder dropped shows up as a repeat. Draw it anew from the frame before and the frame after the repeat, and check that those two really differ.
+- A recorder running at 40 fps shows every third picture twice. Skipping the repeats is not enough: put the pictures back at their true moments (`studio.retime` does it) or the motion limps.
+- Number repeated frames with the same reader the film uses. Another seek is off by one, and the wrong frame gets "repaired".
+- A game at 90 fps recorded at 60 moves in uneven steps by itself. That is the footage, not a fault of the edit.
+- The kill is the frame where the enemy goes down, not the shot. In slow motion the shot lies 5 to 20 frames earlier, so the kill frame needs its own hit from the game's sounds, and a dense song needs a short dip there (`dips` in `studio.mix`).
+- An effect that follows depth must not see the buttons and the sight: take the interface out of the depth map first. Keep the feed line and the caption in their own colours above the effect.
+- Letters on a 3D object can come out mirrored. Look at a close-up of every name before rendering the shot.
+- RIFE on a cut-out part leaves a box where the camera turns. Give it whole pictures, and really render the fastest turns.
 - Clips that were already edited have zoom-blur at the joins. `scout` lists them as cuts; stay clear by 0.15 s.
 - White letters on hills break up. Give the word a height (`z`) so it floats level, and turn it to face the final camera.
 - Clouds behind a camera that pulls back will hide the subject. Let them thin out over time (`puffs` with two times).
+- One 1080p RIFE process takes 1.5 GB. Four renders plus three of them end in killed processes on 16 GB.
+- `nice` does nothing between separate commands on machines with autogroups. Write the priority into `/proc/<pid>/autogroup` instead.
