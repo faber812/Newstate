@@ -17,7 +17,7 @@ Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always
    - `studio.slowmo` true in-between frames for the best kill, `studio.retime` any speed curve (also repairs recordings that stutter), `studio.freeze` camera move inside a frozen frame
    - `studio.bloom` with `studio.raster` flowers that grow over the ground round a kill and burst into petals; the same renderer lights any 3D object put into the game picture
    - `studio.gamesound` shots without voices and old music, `studio.mix` song plus game, loudness and peaks
-   For anything longer than 20 s render in pieces of one beat (36 frames at 100 BPM), one file each: a correction then costs one piece, not the film.
+   For anything longer than 20 s render in pieces of one beat (36 frames at 100 BPM), one file each: a correction then costs one piece, not the film. `studio.patch` swaps corrected pieces inside the finished file in half a minute.
 7. **Check.** `$PY -m studio.qa final.mp4 --kills a,b --sheet qa.jpg` must pass. Then look at every seam and every kill frame by frame, and at the first and last picture at full size.
 8. **Critic.** If the user allows subagents, run `critic` on the finished file. Otherwise go through `.claude/agents/critic.md` yourself.
 9. **Send** the file with one or two sentences: what the idea is, what was checked, what only their ear can judge. Offer the next step, not a menu.

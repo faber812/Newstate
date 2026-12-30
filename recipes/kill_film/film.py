@@ -45,7 +45,8 @@ def src(k):
     f,o=_T[n]; j=int(k-f[0]); x=o[j]; r=round(x)
     if k!=int(k): x=(o[j]+(o[j+1] if j+1<len(o) else 2*o[j]-o[j-1]))/2; r=round(x)
     if n=='c4' and 1261<=k<1333 or n=='c9' and 2701<=k<2731: return ('m',int(r),int(r)+1)
-    return ('x',int(r)) if abs(x-r)<.045 else ('r',float(x))
+    if abs(x-r)<.045 and not (j and k==int(k) and abs(o[j-1]-r)<.045 and x-o[j-1]>.03): return ('x',int(r))      # in slow motion only one frame may take the recorded picture, or it repeats
+    return ('r',float(x))
 if __name__=='__main__':
     if sys.argv[1]=='list':
         for n in SC:
