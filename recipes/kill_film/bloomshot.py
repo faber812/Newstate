@@ -48,9 +48,9 @@ class BloomShot:
             if k in s._z: return s._z[k]
             if os.path.exists(p): z=np.load(p).astype(np.float32)
             else: os.makedirs(os.path.dirname(p),exist_ok=True); z=dp.metric(s.G,s.base(k),s.G.cam(s.src[k]))[0].astype(np.float32); np.save(p[:-4]+f'.{os.getpid()}.npy',z.astype(np.float16)); os.replace(p[:-4]+f'.{os.getpid()}.npy',p)
-            s._z={**{a:b for a,b in s._z.items() if abs(a-k)<=step},k:z}; return z
+            s._z={**{a:b for a,b in s._z.items() if abs(a-k)<=12},k:z}; return z
         if not hasattr(s,'_z'): s._z={}
-        a=i//step*step; u=(i-a)/step; return key(a) if u==0 else key(a)*(1-u)+key(a+step)*u
+        step=step if i<60 else 12; a=i//step*step; u=(i-a)/step; return key(a) if u==0 else key(a)*(1-u)+key(a+step)*u
     def frame(s,i):
         t=i/60; W,H=s.W,s.H; f=s.base(i); g=float(ease((t-s.t['grow'])/.5)); small=lambda a,m=cv2.INTER_AREA:a if W==1920 else cv2.resize(a,(W,H),interpolation=m)
         if t<s.t['grow']-.15: return small(f).astype(np.uint8)

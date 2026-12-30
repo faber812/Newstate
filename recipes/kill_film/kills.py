@@ -49,7 +49,9 @@ class Kill:
         if not hasattr(s,'_T'): z=np.load('projects/film02/tmp/hud.npz'); t=cv2.resize(z['T'].astype(np.float32),(s.W,s.H),interpolation=cv2.INTER_AREA); s._T=np.clip((t-.35)/.6,.12,1)[...,None]
         return s._T
     def mask(s,k):
-        x=spos(k); a=[int(q[:5]) for q in sorted(os.listdir(f'projects/film02/tmp/mask/{s.n}'))]; f=lambda j:cv2.imread(f'projects/film02/tmp/mask/{s.n}/{j:05d}.png',0).astype(np.float32)/255; fade=float(np.clip((a[-1]+4-x)/4,0,1)); lo=max([q for q in a if q<=x+.01],default=a[0]); hi=min([q for q in a if q>=x-.01],default=a[-1]); u=0 if lo==hi else (x-lo)/(hi-lo); m=f(lo)*(1-u)+(f(hi)*u if u else 0); m=cv2.GaussianBlur(m,(0,0),1.); return np.clip(cv2.resize(m,(s.W,s.H),interpolation=cv2.INTER_LINEAR)*1.15,0,1)[...,None]*fade
+        x=spos(k)
+        if s.n=='c2' and x<517: from thrown import fly; return s.fit(np.clip(fly(x)[1],0,1))[...,None]
+        a=[int(q[:5]) for q in sorted(os.listdir(f'projects/film02/tmp/mask/{s.n}'))]; f=lambda j:cv2.imread(f'projects/film02/tmp/mask/{s.n}/{j:05d}.png',0).astype(np.float32)/255; fade=float(np.clip((a[-1]+4-x)/4,0,1)); lo=max([q for q in a if q<=x+.01],default=a[0]); hi=min([q for q in a if q>=x-.01],default=a[-1]); u=0 if lo==hi else (x-lo)/(hi-lo); m=f(lo)*(1-u)+(f(hi)*u if u else 0); m=cv2.GaussianBlur(m,(0,0),1.); return np.clip(cv2.resize(m,(s.W,s.H),interpolation=cv2.INTER_LINEAR)*1.15,0,1)[...,None]*fade
     def pick(s,k,w,g):
         """the enemy alone: his outline where there is one, else what differs from the ground round the point of the hit"""
         if s.p.get('mask'): return s.mask(k)
@@ -78,7 +80,9 @@ class Kill:
         e=edge(w,R,.05)[...,0]; u=cv2.GaussianBlur(w.u,(0,0),6*s.W/1920); gx,gy=cv2.Sobel(u,cv2.CV_32F,1,0,ksize=3),cv2.Sobel(u,cv2.CV_32F,0,1,ksize=3); q=np.hypot(gx,gy)+1e-5; d=cv2.GaussianBlur(e*px*s.W/1920,(0,0),2*s.W/1920); yy,xx=np.mgrid[0:s.H,0:s.W].astype(np.float32); return cv2.remap(o,xx-gx/q*d,yy-gy/q*d,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     def white(s,k,R1,R2,f=None,red=1.,g1=GOLD,g2=GOLD):
         """R1: front that turns the world to paper, R2: front that brings the colours back"""
-        f=s.g.at(k) if f is None else f; o=lin(s.fit(soft(f) if 'lift' in s.p else f).astype(np.float32)); o=night(o,s.p['lift']) if 'lift' in s.p else o
+        f=s.g.at(k) if f is None else f
+        if s.n=='c2' and R1>0 and spos(k)<517: from thrown import fly; p,q=fly(spos(k)); f=(f*(1-q[...,None])+p+.5).clip(0,255).astype(np.uint8)   # the game forgets to draw him
+        o=lin(s.fit(soft(f) if 'lift' in s.p else f).astype(np.float32)); o=night(o,s.p['lift']) if 'lift' in s.p else o
         if R1<=0: return o
         w=s.world(k,f); full=lambda m,R:m+(1-m)*float(st(1.65,2.35,R)); m1=full(front(w,R1,sh=1),R1); m2=full(front(w,R2,sh=7),R2) if R2>0 else 0.; m=m1*(1-m2); e1=edge(w,R1,sh=1); e2=edge(w,R2,sh=7) if R2>0 else 0.*e1
         if m.max()>.004:

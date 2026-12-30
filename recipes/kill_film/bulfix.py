@@ -1,12 +1,11 @@
-"""The name on the two flying bullets was mirrored. Only the part of the picture with the bullet is rendered again.
-blender python: bulfix.py render bul|dune from to step [threads] -> tmp/<which>/n/NNNN.exr + .txt (the part)
-lab python:     bulfix.py merge bul|dune from to                 -> tmp/<which>/rn/NNNN.npy, whole pictures with the right name; frames in between by RIFE"""
+"""The name on the flying bullet was mirrored. Only the part of the picture with the bullet is rendered again.
+blender python: bulfix.py render bul from to step [threads] -> tmp/<which>/n/NNNN.exr + .txt (the part)
+lab python:     bulfix.py merge bul from to                 -> tmp/<which>/rn/NNNN.npy, whole pictures with the right name; frames in between by RIFE"""
 import sys,os,time; W=sys.argv[2]; D=f'projects/film02/tmp/{W}/'
 if sys.argv[1]=='render':
     import bpy,numpy as np; from mathutils import Vector; from bpy_extras.object_utils import world_to_camera_view as wc
     sys.path.insert(0,'projects/film02'); a,b,st=map(int,sys.argv[3:6]); th=int(sys.argv[6]) if len(sys.argv)>6 else 2
-    if W=='bul': import ridge as M; sm,sc=9,.75
-    else: import dune as M; sm,sc=8,.70
+    import ridge as M; sm,sc=9,.75
     s,co,o=M.build(sm,sc,th); os.makedirs(D+'n',exist_ok=True); im=s.render.image_settings; im.media_type='MULTI_LAYER_IMAGE'; im.file_format='OPEN_EXR_MULTILAYER'; im.color_depth='16'; s.render.use_border=True; s.render.use_crop_to_border=False
     for k in range(a,b,st):
         p=f'{D}n/{k:04d}.exr'

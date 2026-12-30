@@ -1,6 +1,6 @@
 """Every second frame of a rendered flight is made from its neighbours (RIFE). python fillin.py dive a b | bul a b"""
 import sys,os,subprocess,numpy as np,cv2,OpenEXR; from concurrent.futures import ThreadPoolExecutor
-D=dict(dive='projects/film02/tmp/dive/w',bul='projects/film02/tmp/bul/r',dune='projects/film02/tmp/dune/r'); T=f"{os.environ['STUDIO_HOME']}/rife"
+D=dict(dive='projects/film02/tmp/dive/w',bul='projects/film02/tmp/bul/r',dune='projects/film02/tmp/dune/r',dune3='projects/film02/tmp/dune3/r'); T=f"{os.environ['STUDIO_HOME']}/rife"
 def rd(p): return OpenEXR.File(p).channels()['ViewLayer.Combined'].pixels[...,:3].astype(np.float32)
 KN=4.                                                            # the pictures go through 8 bits as a curve that keeps the lights
 enc=lambda a:(np.clip(a,0,KN)/KN)**(1/2.6)*255; dec=lambda a:(a.astype(np.float32)/255)**2.6*KN

@@ -26,9 +26,9 @@ if __name__=='__main__':
     zs=np.zeros((1080,1920),np.float32); col,cov=sc.frame([(v,sh,cam)]*8,zs); print('draw %.2fs'%(time.time()-T)); T=time.time()
     C,R,fx,fy,cx,cy=cam; yy,xx=np.mgrid[0:1080,0:1920]; d=np.stack([(xx+.5-cx)/fx,(yy+.5-cy)/fy,np.ones_like(xx,float)],-1)@R; z=-C[2]/np.minimum(d[...,2],-1e-4); iz=np.where((d[...,2]<-.02)&(z<60),1/z,0).astype(np.float32); g=cv2.resize(sc.ground(iz,cam),(1920,1080)); print('ground %.2fs'%(time.time()-T))
     A=cov[...,None]; o=lin(f)*(1-A)*(.35+.65*g[...,None])+col*.95; cv2.imwrite(S+'t/b1.jpg',srgb(o)[...,::-1].astype(np.uint8),[1,92])
-def when(n=151,full=26,slow=.083,ease=20):
+def when(n=151,full=26,slow=.030,ease=20):
     """source frame of every film frame after the hit: he falls at full speed (whole recorded frames), then the time almost stands"""
-    q=[318.]
+    q=[318.]                                                         # the recording's own join starts at 357.5: not beyond that
     for i in range(1,n): u=min(max((i-.5-full)/ease,0),1); q.append(q[-1]+slow+(1-slow)*(1-u*u*(3-2*u)))
     return np.array(q)/60
 KNOB=[(0,526,797),(20,510,793),(40,492,785),(60,480,770),(80,468,745),(96,448,700),(112,470,705),(126,498,725),(150,505,735)]
@@ -42,7 +42,7 @@ def fix(t,c,iz,ground,k):
         x0,x1=r[0],r[-1]; x1=min(x1,x0+130); L=np.zeros((1080,1920),np.float32)
         for y in range(700,900): w=(y-700)/200; L[y,int(x0+4+10*w):int(x1-2-6*w)]=1
         L=cv2.GaussianBlur(L,(0,0),2.2); tx=cv2.GaussianBlur(c[600:700].min(-1),(0,0),2); tx=np.concatenate([tx[::-1]]*3,0)[:220]*.30+6; body3=np.zeros_like(F); body3[700:920]=tx[...,None]*np.array([.9,.95,1.1]); F=F*(1-L[...,None])+body3*L[...,None]; m=np.maximum(m,L*(np.arange(1080)[:,None]>699)); b=L>.5; iz[b]=n0; ground[b]=0
-    m=cv2.GaussianBlur(m,(0,0),1.6)[...,None]*k; o=c*(1-m)+F*m; q=np.array(KNOB,float); kx,ky=np.interp(t*60,q[:,0],q[:,1]),np.interp(t*60,q[:,0],q[:,2]); x0,y0,R=int(kx)-70,int(ky)-70,140; pt=o[y0:y0+R,x0:x0+R].clip(0,255).astype(np.uint8); mm=np.zeros((R,R),np.uint8); cv2.circle(mm,(70,70),44,255,-1); fl=cv2.inpaint(pt,mm,5,cv2.INPAINT_NS).astype(np.float32); a=cv2.GaussianBlur(mm.astype(np.float32)/255,(0,0),3)[...,None]*k; o[y0:y0+R,x0:x0+R]=o[y0:y0+R,x0:x0+R]*(1-a)+fl*a; return o,iz,ground
+    m=cv2.GaussianBlur(m,(0,0),1.6)[...,None]*k; o=c*(1-m)+F*m; q=np.array(KNOB,float); u=np.interp(np.interp(t*60,np.arange(151),when()),when(slow=.083),np.arange(151)); kx,ky=np.interp(u,q[:,0],q[:,1]),np.interp(u,q[:,0],q[:,2]); x0,y0,R=int(kx)-70,int(ky)-70,140; pt=o[y0:y0+R,x0:x0+R].clip(0,255).astype(np.uint8); mm=np.zeros((R,R),np.uint8); cv2.circle(mm,(70,70),44,255,-1); fl=cv2.inpaint(pt,mm,5,cv2.INPAINT_NS).astype(np.float32); a=cv2.GaussianBlur(mm.astype(np.float32)/255,(0,0),3)[...,None]*k; o[y0:y0+R,x0:x0+R]=o[y0:y0+R,x0:x0+R]*(1-a)+fl*a; return o,iz,ground
 STAY=dict(plate=((928,788,1168,842),),solid=((928,788,1168,842),(688,714,927,1006),(684,1006,1228,1068),(928,840,1168,928)),plain=((60,530,350,712),),white=((985,600,1190,715),),red=((850,770,1140,850),))
 def shot(**k):
     from bloomshot import BloomShot; from unhud import Unhud

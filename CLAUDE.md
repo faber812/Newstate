@@ -12,9 +12,9 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - One big idea of scale made of real things: the map, the light, the camera. Nothing drawn on top that looks cheaper than the game: falling blocks were rejected.
 - Calm, bright, few effects. It should not look heavily edited.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
-- 10-15 s for a trial, and the last picture gives viewers something to answer in the comments.
+- 10-15 s for a trial. The last picture thanks the viewers and asks for a follow, in English: THANKS FOR WATCHING, the nick, FOLLOW FOR MORE. The creator asked for this instead of WHERE NEXT?.
 - On the island map School reads 67 and Pochinki reads 69. They are names like the others: same size and colour, no joke or question built on them.
-- The "WHERE NEXT?" series: fights joined by island flights through clouds, shown places gold, the rest white. Viewers name the next one.
+- Fights can be joined by island flights through clouds, shown places gold, the rest white. No question on the map unless the creator asks for one.
 
 ## Rules for this repository
 - It is public. Never commit footage, songs, game maps, Drive links, nicks or anything personal. `projects/*` is ignored except the template.

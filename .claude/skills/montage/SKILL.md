@@ -37,3 +37,9 @@ Traps already paid for:
 - Clouds behind a camera that pulls back will hide the subject. Let them thin out over time (`puffs` with two times).
 - One 1080p RIFE process takes 1.5 GB. Four renders plus three of them end in killed processes on 16 GB.
 - `nice` does nothing between separate commands on machines with autogroups. Write the priority into `/proc/<pid>/autogroup` instead.
+- A recording that was already edited zooms into its own joins, and the buttons start to slide some frames before the blur. Hold the source before that frame, or the interface jumps at the kill.
+- Captions need 0.6 s to be read. Where petals or light fill the picture, lay the feed line and the caption back on top.
+- Letters on frames made by RIFE come out doubled (nick, map names). Render those frames for real.
+- Red belongs to the man, not to the vehicle he sits in.
+- Look at every letter of a display font before using it in another alphabet: Unbounded has odd Cyrillic letters, Montserrat is clean.
+- A script named like a standard module (`queue.py`) gets imported by every other script in its folder and runs. Check names against `sys.stdlib_module_names`.

@@ -3,7 +3,7 @@ import sys,os,time,math,json,numpy as np,cv2; sys.path[:0]=['projects/film02','.
 import film as FM
 from film import SC,KILL,B,END,scene
 from kills import Kill,Game,fx,lin,srgb,bloom,night,st,spos,front,edge,tail,GOLD,VIO,MAG
-W0,H0=1920,1080; T='projects/film02/tmp/'; BACK=3845                              # from BACK on the fall runs backwards
+W0,H0=1920,1080; T='projects/film02/tmp/'; ENDING=os.environ.get('ENDING','en'); BACK=3845                              # from BACK on the fall runs backwards
 WAVE={B(25):('c2','c3',GOLD,8),B(43):('c4','c5',VIO,8),B(61):('c6','c7',GOLD,8),B(81):('c9','c10',GOLD,9),B(93):('c11','c12',VIO,9),B(107):('c13',None,GOLD,10)}   # cut -> outgoing scene, incoming, colour of the edge, half length
 WHIP={B(33):('c3','c4',1),B(75):('c8','c9',-1),B(99):('c12','c13',1)}; ZOOM={B(86):('c10','c11')}; SUN={B(52):('c5','c6')}
 class Film:
@@ -58,11 +58,35 @@ class Film:
         a,b=SUN[c]; h0,h1=16,18; i=k-c; o=s.pic(k,a if i<0 else b); W,H=s.W,s.H; u=(i+1+h0)/h0 if i<0 else max(1-(i+.5)/h1,0); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); from follow import AT; x,y=[q*W/1920 for q in AT('c5',np.clip(spos(min(k,c-1)),1440,1502))]; d=np.hypot(xx-x,(yy-y)/1.15)/W; r=.05+1.35*u**2.2; g=np.exp(-(d/r)**1.35)[...,None]*u**1.3; L=np.float32([1.35,1.02,.66])*g*1.25+np.float32([.35,.16,.05])*g**.45*u; return bloom(o*(1-np.clip(g*.75,0,1))+L,.85,.4)
     def flash(s,o,f,col=(1.25,.92,.55)): return o*(1-f)+np.float32(col)*f
     def dune(s,i):
+        """the bullet over the dunes; at the hit (72) a star at his head and rings in the air, at the end the sun floods the lens"""
         from intro import rd
-        a=rd(T+f'dune/r/{i:04d}.exr'); o=s.fit(np.clip(a,0,8)); o=bloom(o,.95,.35); return o
+        from dune2d import pixel,HEADP
+        a=rd(T+f'dune3/r/{i:04d}.exr'); o=s.fit(np.clip(a,0,8)); j=i-72; W,H=s.W,s.H
+        if j>=0:
+            x,y=[v*W/1920 for v in pixel(min(i,73),HEADP)]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx,dy=(xx-x)*1920/W,(yy-y)*1920/W; r=np.sqrt(dx*dx+dy*dy)+1e-3; D=np.zeros_like(r); G=np.zeros_like(r)
+            for b in (0,5):
+                t=(j+.5-b)/16.
+                if not 0<t<1: continue
+                R=26+1150*t**.72; w=16+46*t; q=(r-R)/w; e=np.exp(-q*q); k=(1-t)**1.3; D+=k*30*e*q*1.6; G+=k*.22*(np.exp(-((q-.5)*1.6)**2)-.6*np.exp(-((q+.6)*1.6)**2))
+            if D.any(): k=W/1920; o=cv2.remap(o,(xx-dx/r*D*k).astype(np.float32),(yy-dy/r*D*k).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*(1+G[...,None])
+            f=math.exp(-j/2.1); g=(np.exp(-(r/(34+26*j))**1.2)+.8*np.exp(-np.abs(dy)/(3.2+j))*np.exp(-np.abs(dx)/(230+40*j)))[...,None]*f; o=o+g*np.float32([2.6,2.1,1.5])
+        o=bloom(o,.95,.35); z=i-80
+        if z>0:                                                      # the light of the sun grows over everything
+            x,y=[v*W/1920 for v in pixel(i,None)]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); d=np.hypot(xx-x,(yy-y)/1.2273)/W; u=(z/8.)**1.6; o=o+np.exp(-(d/(.06+.62*u))**1.5)[...,None]*u*np.float32([1.9,1.5,.95])
+        return o
+    def label7(s,o,k):
+        """kill 7: the line in the feed and the caption stay on top of the petals until those have filled the picture. The caption's letters come from capfix.py"""
+        w=float(st(2429,2438,k)); q=float(1-st(2473,2483,k)); f=s.kill('c7').g.at(k).astype(np.float32); o=s.up(o)
+        if not hasattr(s,'_c7'): z=np.load(T+'cap/c7.npz'); a=np.zeros((1080,1920),np.float32); a[int(z['y0']):int(z['y0'])+z['a'].shape[0],int(z['x0']):int(z['x0'])+z['a'].shape[1]]=z['a']; s._c7=a
+        def lay(o,p,box,a):
+            x0,y0,x1,y1=box; m=np.zeros((1080,1920),np.float32); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),.9)[...,None]*a; return o*(1-m)+p*m
+        if w>0: P=cv2.GaussianBlur(f[640:770,690:1240],(0,0),9)*.34+np.float32([10,9,8]); p=f.copy(); p[640:770,690:1240]=P; A=s._c7[...,None]; p=p*(1-A)+np.float32([238,233,216])*A; o=lay(o,p,(720,668,1202,744),w*q)
+        if k>=2445: o=lay(o,f,(140,446,520,512),q)
+        return (s.fit(o)+.5).clip(0,255).astype(np.uint8)
+    def up(s,o): return o.astype(np.float32) if o.shape[1]==1920 else cv2.resize(o.astype(np.float32),(1920,1080),interpolation=cv2.INTER_CUBIC)
     def at(s,k):
         if k<246: return s.intro(k)
-        if k>=3920: return s.fit(s.png(T+f'out/u/{k:04d}.png')).astype(np.uint8)
+        if k>=3920: return s.fit(s.png(T+f'out/{ENDING}/{k:04d}.png')).astype(np.uint8)
         if k>=B(107)+10: return s.intro(198-2*(k-BACK))
         if 541<=k<685:
             i=k-541; p=T+f'c1/o/{i:06d}.png' if i>=26 else T+f'c1/f/{i:06d}.png'; return s.fit(s.png(p)).astype(np.uint8)
@@ -73,17 +97,20 @@ class Film:
         for D,f,a,b in ((WAVE,s.wave,None,None),(WHIP,s.whip,8,9),(ZOOM,s.zoom,9,11),(SUN,s.sun,16,18)):
             for c,q in D.items():
                 if c-(a or q[3])<=k<c+(b or q[3]): o=f(k,c)
-        if 2557<=k<2629:
-            i=k-2557; o=s.dune(max(i,1)) if i else s.pic(k,'c8'); f=.55 if i==0 else .75*math.exp(-(i-1)/2.6); o=s.flash(o,f); j=i-69
-            if j>=0: o=s.flash(o,(.10,.28,.55)[min(j,2)],(1.35,1.12,.78))
+        if 2557<=k<2645:
+            i=k-2557; o=s.dune(max(i,1)) if i else s.pic(k,'c8'); f=.55 if i==0 else .75*math.exp(-(i-1)/2.6); o=s.flash(o,f) if f>.004 else o; j=i-85
+            if j>=0: o=s.flash(o,(.12,.30,.55)[min(j,2)],(1.35,1.12,.78))
         if o is None: o=s.pic(k,scene(k))
-        if 2629<=k<2650: o=s.flash(o,.72*math.exp(-(k-2629)/4.2),(1.30,1.08,.76))
+        if 1990<=k<2010: o=s.flash(o,.80*math.exp(-(k-1990)/4.6),(.98,.93,.86))      # out of the flash grenade's white as softly as into it
+        if 2645<=k<2663: o=s.flash(o,.70*math.exp(-(k-2645)/3.4),(1.30,1.08,.76))
         if 1098<=k<1127:
             if s.C is None: from c3 import C3; s.C=C3(s.W,s.H)
             o=s.C.petals(o,k-1081)
         u=srgb(o); from bloomshot import over
         if 685<=k<705: return over(u,T+'wall/a',k-685)
-        if 2445<=k<2505 and os.path.isdir(T+'wall/mag'): return over(u,T+'wall/mag',k-2485,40)
+        if 2429<=k<2505:
+            if k>=2445: u=over(u,T+'wall/mag',k-2485,40)
+            return s.label7(u,k) if k<2483 else (u+.5).clip(0,255).astype(np.uint8)
         if 3309<=k<3349 and os.path.isdir(T+'wall/drop'): return over(u,T+'wall/drop',k-3313,15)
         return (u+.5).clip(0,255).astype(np.uint8)
 if __name__=='__main__':

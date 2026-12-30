@@ -8,9 +8,9 @@ if sys.argv[1]=='render':
     a,b,st=map(int,sys.argv[2:5]); th=int(sys.argv[5]) if len(sys.argv)>5 else 2; s,co,e=dive.build(9,.75,th); o=bpy.data.objects['nick']; o.visible_shadow=False; os.makedirs(D+'n',exist_ok=True); im=s.render.image_settings; im.media_type='MULTI_LAYER_IMAGE'; im.file_format='OPEN_EXR_MULTILAYER'; im.color_depth='16'; s.view_layers[0].use_pass_position=False; s.view_layers[0].use_pass_z=False; L=Vector((.55,-.62,-.62)); s.render.use_border=True; s.render.use_crop_to_border=False
     for k in range(a,b,st):
         p=f'{D}n/{k:04d}.exr'
-        if os.path.exists(p) or not os.path.exists(f'{D}w/{k:04d}.exr'): continue
+        if os.path.exists(p) or not (os.path.exists(f'{D}w/{k:04d}.exr') or os.path.exists(f'{D}wn/{k:04d}.npy')): continue
         P=[]
-        for q in (k-.3,k,k+.3):
+        for q in ((k-.3,k,k+.3) if os.path.exists(f'{D}w/{k:04d}.exr') else (k-1.2,k-.6,k,k+.6,k+1.2)):   # a guessed frame carries ghosts of its neighbours' letters
             s.frame_set(int(np.floor(q)),subframe=float(q-np.floor(q)))
             for c in o.bound_box:
                 w=o.matrix_world@Vector(c); h=max(w.z-float(ground(w.x,w.y)),0)+.2; P+=[wc(s,co,w)]; P+=[wc(s,co,w+L*(h*j/.62)) for j in (1.,1.6)]
@@ -24,7 +24,7 @@ else:
     sys.path[:0]=['projects/film02','.']; from fillin import enc,dec,T
     a,b=map(int,sys.argv[2:4]); os.makedirs(D+'wn',exist_ok=True); ex=lambda p:OpenEXR.File(p).channels()['ViewLayer.Combined'].pixels[...,:3].astype(np.float32)
     def whole(k):
-        o=ex(f'{D}w/{k:04d}.exr'); t=f'{D}n/{k:04d}.txt'
+        o=ex(f'{D}w/{k:04d}.exr') if os.path.exists(f'{D}w/{k:04d}.exr') else np.load(f'{D}wn/{k:04d}.npy').astype(np.float32); t=f'{D}n/{k:04d}.txt'
         if os.path.exists(t):
             x0,y0,x1,y1=map(float,open(t).read().split()); H,W=o.shape[:2]
             if x1>x0:
@@ -33,6 +33,7 @@ else:
     for k in range(a,b):
         q=f'{D}wn/{k:04d}.npy'
         if os.path.exists(f'{D}w/{k:04d}.exr') and os.path.exists(f'{D}n/{k:04d}.txt') and not os.path.exists(q): np.save(q,whole(k).astype(np.float16)); print('whole',k,flush=True)
+        if not os.path.exists(f'{D}w/{k:04d}.exr') and os.path.exists(f'{D}n/{k:04d}.exr') and not os.path.exists(f'{D}n/{k:04d}.in') and os.path.exists(q): np.save(q,whole(k).astype(np.float16)); open(f'{D}n/{k:04d}.in','w'); print('real letters into',k,flush=True)
     def mid(k):
         q=[f'{D}wn/{j:04d}.npy' for j in (k-1,k,k+1)]
         if os.path.exists(q[1]) or os.path.exists(f'{D}w/{k:04d}.exr') or not (os.path.exists(q[0]) and os.path.exists(q[2])): return 0
