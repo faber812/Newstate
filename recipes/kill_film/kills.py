@@ -4,16 +4,16 @@ import sys,os,math,numpy as np,cv2; sys.path[:0]=['projects/film02','.']
 from pulse import *; from pulse import fill,gb; from film import SC,KILL,src,times,scene; from follow import AT; from unhud import Unhud; from studio.video import frames
 SRC='projects/drop01/src.mp4'; BASE='projects/film02/tmp/base'
 SP=dict(
- c2=dict(near=2.5,far=300.,ks=(502,571),un=(430,470,506,520,545,565),mask=1,own=((148,452,640,508,518),(764,784,1178,880,541))),
+ c2=dict(near=2.5,far=300.,ks=(502,571),un=(430,470,506,520,545,565),mask=1,own=((148,452,640,508,518),),off=((730,776,1190,900),(925,700,1130,800),(0,500,90,556))),
  c4=dict(near=1.6,far=26.,ks=(1126,1227)),
  c5=dict(near=2.0,far=260.,ks=(1440,1503)),
- c6=dict(near=1.6,far=16.,ks=(1754,1797),un=(1700,1740,1757,1770,1790),red=.12,mask=1,lift=2.9,own=((148,452,556,508,1762),(733,668,1206,744,1767))),
+ c6=dict(near=1.6,far=16.,ks=(1754,1797),un=(1700,1740,1757,1770,1790),hb=.85,hold=1783.5,red=.12,mask=1,lift=2.9,own=((148,452,556,508,1762),(733,668,1206,744,1767))),
  c7=dict(near=2.0,far=120.,ks=(2050,2079),un=(1900,1980,2050,2060,2070),red=.05),
- c9=dict(near=1.8,far=400.,ks=(2440,2473),un=(2300,2380,2445,2455,2468),red=.05,mask=1,ref=2466,sky=24,low=232,own=((716,668,1222,746,2451),)),
+ c9=dict(near=1.8,far=400.,ks=(2440,2473),un=(2300,2380,2445,2455,2468),red=.05,mask=1,ref=2466,sky=24,low=232,grain=.5,own=((716,668,1222,746,2451),),off=((136,440,640,512),(136,512,640,604),(926,664,1290,752),(545,210,820,290)),ridge=(136,640)),
  c10=dict(near=1.6,far=400.,ks=(2620,2691),un=(2530,2580,2645,2660,2675,2686),sky=30,lum=72),
  c11=dict(near=1.2,far=600.,ks=(2868,2931),un=(2760,2830,2873,2890,2920),red=.062,sky=44,lum=122,own=((640,668,1284,746,2877),)),
  c12=dict(near=1.2,far=400.,ks=(3070,3131),un=(2965,3010,3050,3075,3100,3125),sky=44,lum=122),
- c13=dict(near=1.2,far=600.,ks=(3340,3431),un=(3200,3300,3345,3380,3420),red=.062,sky=44,lum=122,line=1,own=((148,452,582,508,3351),(670,668,1252,746,3353))))
+ c13=dict(near=1.2,far=600.,ks=(3340,3431),un=(3200,3300,3345,3380,3420),red=.062,sky=44,glass=62,lum=122,line=1,own=((148,452,582,508,3351),(670,668,1252,746,3353))))
 def soft(f):
     """the recorder's blocks in the dark parts, before the dark is lifted"""
     y=cv2.GaussianBlur(f.astype(np.float32).mean(-1),(0,0),3); w=np.clip((74-y)/44,0,1)[...,None]; b=cv2.bilateralFilter(f,9,11,5); b=cv2.bilateralFilter(b,9,8,6); return (f*(1-w)+b.astype(np.float32)*w)
@@ -63,17 +63,55 @@ class Kill:
             q=float(np.clip((x-t)/3,0,1))
             if q>0: a[y0:y1,x0:x1]=q
         return s.fit(cv2.GaussianBlur(a,(0,0),1.6))[...,None]
+    def still(s,k,f):
+        """near its own joins the recording zooms and the interface slides: the plates of the kill are taken from the last steady frame"""
+        while spos(k)>s.p.get('hold',1e9): k-=1; f=None
+        return s.g.at(k) if f is None else f
+    def plates(s):
+        """where the interface is (960x540): all of it, and the parts nothing can be seen through"""
+        if not hasattr(s,'_vm'):
+            z=np.load('projects/film02/tmp/hud.npz'); a=(cv2.resize(z['fill'],(960,540),interpolation=cv2.INTER_NEAREST)>0).astype(np.uint8); t=cv2.resize(z['T'].astype(np.float32),(960,540),interpolation=cv2.INTER_AREA); b=((cv2.GaussianBlur(t,(0,0),4)<.60)&(a>0)).astype(np.uint8)
+            for x0,y0,x1,y1 in ((684,700,934,1080),(924,836,1188,1080),(468,922,700,1080))+s.p.get('off',()): b[y0//2:y1//2,x0//2:x1//2]=1
+            E=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)); s._vm=cv2.dilate(a|b,E(9)).astype(np.float32); s._vs=cv2.dilate(b,E(7)).astype(np.float32); q=s.U.T; g=np.hypot(cv2.Sobel(cv2.GaussianBlur(q,(0,0),1.2),cv2.CV_32F,1,0),cv2.Sobel(cv2.GaussianBlur(q,(0,0),1.2),cv2.CV_32F,0,1)); e=cv2.GaussianBlur(cv2.dilate(st(.015,.07,g).astype(np.float32),E(7)),(0,0),2.); s.hm=s.fit(1-.92*np.clip(e+s.p.get('hb',.35)*cv2.GaussianBlur((q<.985).astype(np.float32),(0,0),2),0,1).astype(np.float32))
+            up=lambda m:cv2.resize(m,(s.W,s.H),interpolation=cv2.INTER_LINEAR); s._va=up(cv2.GaussianBlur(s._vs,(0,0),2.5))[...,None]
+        return s._vm
+    def ridge(s,f,b):
+        """the line between hill and sky, carried on from both sides of a panel that covers it"""
+        x0,x1=[v//2 for v in s.p['ridge']]; m=s._sky>.5; top=lambda x:float(np.median([(np.argmin(m[:,q]) if not m[:,q].all() else 540) for q in range(x-2,x+3)])); a,b1=top(x0-10),top(x1+10); ka=(a-top(x0-34))/24; kb=(top(x1+34)-b1)/24; X=np.arange(960,dtype=np.float32); L=x1-x0+20; t=np.clip((X-(x0-10))/L,0,1); y=a*(1+2*t)*(1-t)**2+L*ka*t*(1-t)**2+b1*t*t*(3-2*t)+L*kb*t*t*(t-1)
+        yy=np.arange(540,dtype=np.float32)[:,None]; M=np.clip(y[None]-yy+.5,0,1)[...,None]; inn=np.clip((X-x0+8)/4,0,1)*np.clip((x1+8-X)/4,0,1); M=np.where(inn[None,:,None]>0,M,np.clip(s._sky,0,1)[...,None]); q=s._sky>.97; q[:60]=False; sky=np.median(b[q],0) if q.sum()>400 else np.float32([.9,.92,.98]); g=f*(1-.42*np.exp(-((yy-y[None]-1.)/1.1)**2)*inn[None])[...,None]; return (g*(1-M)+sky*M).astype(np.float32)
+    def melt(s,B):
+        """in the paper world there is no interface: under the solid panels the ground goes on, its light from around them, its grain from beside them"""
+        s.plates(); b=cv2.resize(B,(960,540),interpolation=cv2.INTER_AREA) if s.W!=960 else B; h=s._vs if 'ridge' not in s.p else np.maximum(s._vs,cv2.dilate((s._sky>.03).astype(np.float32),np.ones((5,5),np.uint8))); f=np.dstack([fill(b[...,i].astype(np.float32),h) for i in range(3)]); f=cv2.GaussianBlur(f,(0,0),2.5); f=s.ridge(f,b) if 'ridge' in s.p else f; f=f if s.W==960 else cv2.resize(f,(s.W,s.H),interpolation=cv2.INTER_LINEAR); q=s.W/1920; g=s.grain(B); y=np.arange(s.H,dtype=np.float32)[:,None,None]/q; return B*(1-s._va)+np.clip(f+g*(s.p.get('grain',.85)*st(640,690,y)),0,1.1).astype(np.float32)*s._va
+    def grain(s,B):
+        """the fine texture of the ground for places that have none, from the first of a few shifts whose source has no interface in it"""
+        q=s.W/1920; g=B-gb(B,16*q)
+        if not hasattr(s,'_gw'):
+            c=1-cv2.dilate(s._vm,np.ones((9,9),np.uint8)); c[:300]=0; c[515:]=0
+            for x0,y0,x1,y1,t in s.p.get('own',()): c[y0//2-4:y1//2+4,x0//2-4:x1//2+4]=0
+            left=np.ones_like(c); s._gw=[]
+            for dx,dy in ((250,0),(-210,0),(380,0),(140,-60),(-130,-60),(250,-85),(-250,-110),(330,-150),(-330,-150),(90,-190),(-90,-190),(170,95),(260,105),(60,120),(340,110),(120,150)):
+                w=np.roll(c,(-dy,-dx),(0,1)); w=cv2.GaussianBlur(cv2.erode(w,np.ones((9,9),np.uint8)),(0,0),2.)*left; left=left-w; s._gw.append((dx,dy,w if s.W==960 else cv2.resize(w,(s.W,s.H),interpolation=cv2.INTER_LINEAR)))
+        o=np.zeros_like(g)
+        for dx,dy,w in s._gw: o+=np.roll(g,(-int(round(dy*2*q)),-int(round(dx*2*q))),(0,1))*w[...,None]
+        return o
     def fit(s,a): return a if a.shape[1]==s.W else cv2.resize(a,(s.W,s.H),interpolation=cv2.INTER_AREA)
     def sky(s,f):
         """grey or blue and joined to the top edge: the sky of the desert scenes (the depth takes its clouds for something near)"""
-        c=cv2.resize(s.U(f).clip(0,255).astype(np.uint8),(480,270),interpolation=cv2.INTER_AREA).astype(np.int16); yy,xx=np.mgrid[0:270,0:480]; m=(c[...,0]-c[...,2]<s.p['sky'])&(yy<s.p.get('low',178))&(c.max(-1)>s.p.get('lum',0))&~((c.max(-1)<75)&(np.abs(xx-222)<48)&(yy>92)); m=cv2.medianBlur(m.astype(np.uint8),7); m=s.line(m) if s.p.get('line') else m; n,l=cv2.connectedComponents(m); top=set(np.unique(l[0:3]))-{0}; m=np.isin(l,list(top)).astype(np.uint8); n,l=cv2.connectedComponents(1-m); bot=set(np.unique(l[200:])); m=np.where(np.isin(l,list(bot)),m,1).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)); return np.clip(cv2.GaussianBlur(cv2.resize(m.astype(np.float32),(960,540),interpolation=cv2.INTER_LINEAR),(0,0),2.)*1.6-.3,0,1)
+        c=cv2.resize(s.U(f).clip(0,255).astype(np.uint8),(480,270),interpolation=cv2.INTER_AREA).astype(np.int16); yy,xx=np.mgrid[0:270,0:480]; m=(c[...,0]-c[...,2]<np.where((xx>=34)&(xx<178)&(yy<110),s.p.get('glass',s.p['sky']),s.p['sky']))&(yy<s.p.get('low',178))&(c.max(-1)>s.p.get('lum',0))&~((c.max(-1)<75)&(np.abs(xx-222)<48)&(yy>92)); m=cv2.medianBlur(m.astype(np.uint8),7); m=s.line(m) if s.p.get('line') else m; n,l=cv2.connectedComponents(m); top=set(np.unique(l[0:3]))-{0}; m=np.isin(l,list(top)).astype(np.uint8); n,l=cv2.connectedComponents(1-m); bot=set(np.unique(l[200:])); m=np.where(np.isin(l,list(bot)),m,1).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)); return np.clip(cv2.GaussianBlur(cv2.resize(m.astype(np.float32),(960,540),interpolation=cv2.INTER_LINEAR),(0,0),2.)*1.6-.3,0,1)
     def line(s,m,x0=34,x1=178,y1=110):
         """behind the two cartridge buttons the skyline is read from below, single columns that stick to a button are smoothed away"""
         from scipy.ndimage import median_filter,uniform_filter1d
         q=m[:y1,x0:x1]>0; r=uniform_filter1d(q.astype(np.float32),5,axis=0,mode='nearest')>.99; y=np.where(r.any(0),y1-1-np.argmax(r[::-1],0)+3,0); y=median_filter(y,31,mode='nearest'); m=m.copy(); yy=np.arange(y1)[:,None]; m[:y1,x0:x1]=np.where(yy<y[None],1,m[:y1,x0:x1]*(yy<y[None])); return m
+    def ground(s,iz,sky=None):
+        """depth without the interface: a button is not a thing in the world. The ground is stretched over its place like a skin (the sky is no ground)"""
+        m=s.plates(); E=np.ones((5,5),np.uint8); d=cv2.resize(iz.astype(np.float32),(240,135),interpolation=cv2.INTER_AREA); q=cv2.dilate((cv2.resize(m,(240,135),interpolation=cv2.INTER_AREA)>.04).astype(np.uint8),E); q=q if sky is None else q|(cv2.resize(sky,(240,135),interpolation=cv2.INTER_AREA)>.02).astype(np.uint8); o=fill(d,q.astype(np.float32)); q=q>0
+        for _ in range(90): o=np.where(q,cv2.blur(o,(3,3)),d)
+        a=cv2.GaussianBlur(cv2.dilate(m,np.ones((15,15),np.uint8)),(0,0),3.5); return iz*(1-a)+cv2.resize(o.astype(np.float32),(960,540),interpolation=cv2.INTER_CUBIC)*a
     def world(s,k,f,at=None):
-        x=np.clip(spos(k),s.D.ks[0],s.D.ks[-1]); iz=s.D.iz(x)
-        if 'sky' in s.p: m=s.sky(f); iz=iz.astype(np.float32)*(1-m)+m/900.
+        x=np.clip(spos(k),s.D.ks[0],s.D.ks[-1]); iz=s.D.iz(x); m=s.sky(f) if 'sky' in s.p else None
+        if s.n in ('c2','c6','c9'): iz=s.ground(iz,m)
+        s._sky=m
+        if m is not None: iz=iz.astype(np.float32)*(1-m)+m/900.
         return World(iz,f,at or AT(s.n,x),s.p.get('dist'),s.W,s.H,flat=s.p.get('flat',2.6))
     def bend(s,o,w,R,px=9.):
         """the picture gives way at the front"""
@@ -86,14 +124,14 @@ class Kill:
         if R1<=0: return o
         w=s.world(k,f); full=lambda m,R:m+(1-m)*float(st(1.65,2.35,R)); m1=full(front(w,R1,sh=1),R1); m2=full(front(w,R2,sh=7),R2) if R2>0 else 0.; m=m1*(1-m2); e1=edge(w,R1,sh=1); e2=edge(w,R2,sh=7) if R2>0 else 0.*e1
         if m.max()>.004:
-            g=s.fit(s.U(f)).astype(np.float32); B=clay(w,g,s.hm)*1.04; r=s.pick(k,w,g)*red; lum=B.mean(-1,keepdims=True); h=gb(r[...,0],26*s.W/1920)[...,None]; B=B*(1-.42*np.clip(h*1.3,0,1)*np.float32([0,1,.9])); B=B*(1-r)+r*(.22+1.0*lum)*RED; o=o*(1-m)+B*m
+            g=s.fit(s.U(f)).astype(np.float32); B=s.melt(clay(w,g,s.hm)*1.04); r=s.pick(k,w,g)*red; lum=B.mean(-1,keepdims=True); h=gb(r[...,0],26*s.W/1920)[...,None]; B=B*(1-.42*np.clip(h*1.3,0,1)*np.float32([0,1,.9])); B=B*(1-r)+r*(.22+1.0*lum)*RED; o=o*(1-m)+B*m
         o=s.bend(o,w,R1); 
         if R2>0: o=s.bend(o,w,R2)
         L=.35+.65*o.mean(-1,keepdims=True)
         for e,R,c,h in ((e1,R1,g1,1),(e2,R2,g2,.9)):
             if R<=0: continue
             a=float(st(0,.12,R)*(1-st(1.7,2.3,R)))*h; o=o*(1-.62*e*a)+c*e*L*a; o=o+tail(w,R)*VIO*.085*a
-        o=bloom(o,.80,.45); a=s.own(k,f)*float(st(.6,1.3,R1)); return o*(1-a)+lin(s.fit(f).astype(np.float32))*a
+        o=bloom(o,.80,.45); a=s.own(k,f)*float(st(.6,1.3,R1)); return o*(1-a)+lin(s.fit(s.still(k,f)).astype(np.float32))*a
 def v(i,a,T,end=1.75):
     """radius of a front that starts at frame a and has reached the lens after about T frames"""
     x=(i-a)/T; return 0. if x<=0 else end*x**1.15
@@ -114,6 +152,19 @@ def dawn(K,k,R,f=None,lift=3.0):
     sky=teal*st(.02,-.05,(yy-hor)/H); sky=cv2.GaussianBlur(sky,(0,0),1.2*W/1920); h=np.clip((hor-yy)/(.62*H),0,1)[...,None]; top,low=np.float32([.20,.40,.86]),np.float32([1.12,.62,.34]); q=low*(1-h)**1.6+top*(1-(1-h)**1.6); d=np.hypot(xx-ex,(yy-hor)/1.15)/W; sun=np.exp(-(d/.055)**2)[...,None]*np.float32([1.6,1.25,.7])+np.exp(-d/.16)[...,None]*np.float32([.85,.48,.18]); cl=(g/(gb(g,50*W/1920)+1e-3))[...,None]; S=q*np.clip(.55+.45*cl,.6,1.5)+sun
     y=a@np.float32([.2126,.7152,.0722]); alb=(a*np.float32([1.45,1.0,.74]))/(gb(y,60*W/1920)[...,None]*1.7+.055); alb=alb*.55; day=np.clip(alb,0,1.2)*(np.float32([1.9,1.28,.70])*(.35+.95*w.nl)[...,None]*1.5+np.float32([.62,.66,.86])); haze=np.clip((w.z/w.ze-.9)/2.2,0,1)[...,None]*.55; day=day*(1-haze)+np.float32([.98,.66,.46])*haze
     b=day*(1-sky[...,None])+S*sky[...,None]; b=b+np.exp(-d/.22)[...,None]*np.float32([.30,.17,.06]); b=a*(1-T)+b*T; m=front(w,R,sh=3); m=m+(1-m)*float(st(1.65,2.35,R)); e=edge(w,R,sh=3)*float(st(0,.1,R)*(1-st(1.9,2.6,R))); o=a*(1-m)+b*m; o=o*(1-.5*e)+GOLD*e*(.35+.6*o.mean(-1,keepdims=True)); return bloom(K.bend(o,w,R),.80,.5)
+def warning(f,sky):
+    """the warning of the red zone (960x540): what is behind it is read from both sides of it, a tree in front of the sky stays. Gives the sky and how much of the sign itself is seen"""
+    m=np.zeros((540,960),np.float32); m[88:130,371:587]=1; cv2.circle(m,(479,70),42,1,-1); g=cv2.resize(f,(960,540),interpolation=cv2.INTER_AREA).astype(np.float32); X=np.arange(960,dtype=np.float32)
+    row=lambda x0,x1:np.median(sky[:,x0:x1],1); a,b=row(318,368),row(592,642); l=a[:,None]+(b-a)[:,None]*np.clip((X-368)/224,0,1)[None]; t=cv2.morphologyEx((g.max(-1)<66).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8)).astype(np.float32); t[88:130]*=0; m1=cv2.GaussianBlur(m,(0,0),1.2); s=sky*(1-m1)+l*(1-cv2.GaussianBlur(t,(0,0),.8))*m1
+    c=np.zeros_like(m); cv2.circle(c,(479,66),50,1,-1); red=np.clip((g[...,2]-np.maximum(g[...,1],g[...,0])-26)/70,0,1)*cv2.GaussianBlur(c,(0,0),5); p=np.zeros_like(m); p[89:129,372:586]=1; cv2.fillPoly(p,[np.int32([[479,50],[499,86],[459,86]])],1.); return s,np.maximum(cv2.GaussianBlur(p,(0,0),.8),red)
+def dusk(K,k,R,f=None):
+    """behind the front it is evening: a huge pale sun on the skyline behind the enemy, a rose sky, the last light over the sand"""
+    f=K.g.at(k) if f is None else f; a=lin(K.fit(f).astype(np.float32))
+    if R<=0: return a
+    w=K.world(k,f); W,H=K.W,K.H; q=W/1920; T=K.hudT(); up=lambda x:x if x.shape[1]==W else cv2.resize(x,(W,H),interpolation=cv2.INTER_LINEAR); x=spos(k); sky=K._sky.copy(); sky,sign=warning(f,sky); ex,ey=AT(K.n,np.clip(x,K.D.ks[0],K.D.ks[-1])); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); yy/=q; xx/=q; sky,sign=up(sky)[...,None],up(sign)[...,None]; y=a@np.float32([.2126,.7152,.0722]); n=int(46*q)|1; r=y/(gb(cv2.dilate(y,np.ones((n,n),np.uint8)),14*q)+1e-3); sky=sky*np.maximum(st(.20,.55,r)[...,None],sign)      # thin branches are no sky
+    hx,hy=ex+6.,ey-118.; h=np.clip((hy+60-yy)/620.,0,1)[...,None]; top,mid,low=np.float32([.62,.36,.50]),np.float32([.90,.50,.44]),np.float32([1.05,.62,.30]); S=np.where(h<.45,low+(mid-low)*(h/.45),mid+(top-mid)*((h-.45)/.55)); d=np.hypot(xx-hx,(yy-hy)); r=178.; disc=np.clip((r-d)/1.6+.5,0,1)[...,None]; glow=np.exp(-np.maximum(d-r*.86,0)/150.)[...,None]*np.float32([.75,.44,.16])+np.exp(-np.maximum(d-r*.95,0)/34.)[...,None]*np.float32([.45,.32,.12]); S=S+glow; S=S*(1-disc)+np.float32([1.75,1.48,1.02])*disc
+    y=a@np.float32([.2126,.7152,.0722]); b0=gb(y,70*q)[...,None]; t=a/(b0*.72+.055); t=(t*.74+.26*(t@np.float32([.2126,.7152,.0722]))[...,None])**1.12; near=np.exp(-np.abs(xx-hx)/(150.+np.maximum(yy-hy,0)*.55))[...,None]*st(-20,60,yy-hy)[...,None]; g=t*(np.float32([.41,.222,.188])*(.60+.58*w.nl[...,None])+np.float32([.62,.30,.10])*near*(.35+.9*w.nl[...,None])); far=np.clip((w.z/w.ze-.55)/1.9,0,1)[...,None]*.55; g=g*(1-far)+(np.float32([.92,.50,.30])+.35*near*np.float32([1.,.6,.25]))*far
+    b=g*(1-sky)+S*sky; b=b+np.exp(-d/330.)[...,None]*np.float32([.20,.105,.035]); b=a*(1-T)*.9+b*T; b=b*(1-sign)+a*sign; m=front(w,R,sh=3); m=m+(1-m)*float(st(1.65,2.35,R)); e=edge(w,R,sh=3)*float(st(0,.1,R)*(1-st(1.9,2.6,R))); o=a*(1-m)+b*m; o=o*(1-.5*e)+GOLD*e*(.35+.6*o.mean(-1,keepdims=True)); o=bloom(K.bend(o,w,R),.92,.38); z=K.own(k,f)*float(st(.6,1.3,R)); return o*(1-z)+a*z
 def shock(K,k,R,col=GOLD,f=None,flash=0.):
     """only the air and the light at the front, the world stays as it is"""
     f=K.g.at(k) if f is None else f; o=lin(K.fit(f).astype(np.float32))
@@ -131,9 +182,9 @@ def fx(K,k):
     if n=='c7': return shock(K,k,v(i,-.5,17),np.float32([1.9,.95,1.25]))
     if n=='c10': return shock(K,k,v(i,-.5,30))
     if n=='c9': return K.white(k,v(i,-.5,20),0.)
-    if n=='c11': return K.white(k,v(i,-.5,24),v(i,36,22),g2=VIO)
+    if n=='c11': return shock(K,k,v(i,-.5,24)) if i<36 else shock(K,k,v(i,35.5,24),VIO*1.05)
     if n=='c12': return shock(K,k,v(i,-.5,18))
-    if n=='c13': return K.white(k,v(i,-.5,24),0.)
+    if n=='c13': return dusk(K,k,v(i,-.5,30))
 if __name__=='__main__':
     import time; n,d=sys.argv[1],sys.argv[2]; sc=float(sys.argv[3]); os.makedirs(d,exist_ok=True); K=Kill(n,int(1920*sc),int(1080*sc))
     for a in sys.argv[4:]:

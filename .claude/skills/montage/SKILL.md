@@ -39,6 +39,9 @@ Traps already paid for:
 - `nice` does nothing between separate commands on machines with autogroups. Write the priority into `/proc/<pid>/autogroup` instead.
 - A recording that was already edited zooms into its own joins, and the buttons start to slide some frames before the blur. Hold the source before that frame, or the interface jumps at the kill.
 - Captions need 0.6 s to be read. Where petals or light fill the picture, lay the feed line and the caption back on top.
+- A white world with buttons left in it looks like plaster. Take the whole interface out, or stay in the colours of the game.
+- One effect used three times is a stock effect. Give the last kill a picture of its own.
+- A tiny bright copy of letters gives a retouched place away. Copy grain only from ground without interface.
 - Letters on frames made by RIFE come out doubled (nick, map names). Render those frames for real.
 - Red belongs to the man, not to the vehicle he sits in.
 - Look at every letter of a display font before using it in another alphabet: Unbounded has odd Cyrillic letters, Montserrat is clean.

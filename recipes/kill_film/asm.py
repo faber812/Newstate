@@ -84,13 +84,28 @@ class Film:
         if w>0: P=cv2.GaussianBlur(f[640:770,690:1240],(0,0),9)*.34+np.float32([10,9,8]); p=f.copy(); p[640:770,690:1240]=P; A=s._c7[...,None]; p=p*(1-A)+np.float32([238,233,216])*A; o=lay(o,p,(720,668,1202,744),w*q)
         if k>=2445: o=lay(o,f,(140,446,520,512),q)
         return (s.fit(o)+.5).clip(0,255).astype(np.uint8)
+    def lay(s,o,p,box,a):
+        """the box of picture p on top of o"""
+        x0,y0,x1,y1=box; m=np.zeros((1080,1920),np.float32); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),.9)[...,None]*a; return o*(1-m)+p*m
+    def caption(s,o,k,n,a,b):
+        """kills 1 and 2: the recorder smeared the caption over the minimap. The same words (caps12.py) on the dark plate of the game, on top of everything from a to b"""
+        w=float(st(a,a+7,k)*(1-st(b,b+9,k)))
+        if w<=0: return o
+        o=s.up(o)
+        if not hasattr(s,'_c12'): s._c12=np.load(T+'cap/c12.npz')
+        def put(z,q,cy):
+            h,wd=z.shape; M=np.float32([[q/4,0,960-wd*q/8],[0,q/4,cy-26.6*q]]); return cv2.warpAffine(cv2.GaussianBlur(z,(0,0),1.6),M,(1920,1080),flags=cv2.INTER_AREA)[...,None]
+        A=put(s._c12[n],.92,858); R=put(s._c12['red'],.92,815); hw=int(s._c12[n].shape[1]*.92/8+24); box=(960-hw,795,960+hw,881); p=o.copy(); r=(slice(box[1]-20,box[3]+20),slice(box[0]-20,box[2]+20)); p[r]=cv2.GaussianBlur(o[r],(0,0),9)*.30+np.float32([11,10,9]); p=p*(1-R)+np.float32([238,74,66])*R; p=p*(1-A)+np.float32([240,235,220])*A; return s.lay(o,p,box,w)
+    def label11(s,o,k):
+        """kill 11: the line in the feed and the caption stay on top of the petals"""
+        q=float(st(3311,3318,k)*(1-st(3345,3354,k))); f=s.G['c11'].at(min(k,3343)).astype(np.float32) if 'c11' in s.G else s.kill('c11').g.at(min(k,3343)).astype(np.float32); o=s.lay(s.up(o),f,(640,668,1284,746),q); return s.lay(o,f,(148,446,664,508),q*float(st(3316,3320,k)))
     def up(s,o): return o.astype(np.float32) if o.shape[1]==1920 else cv2.resize(o.astype(np.float32),(1920,1080),interpolation=cv2.INTER_CUBIC)
     def at(s,k):
         if k<246: return s.intro(k)
         if k>=3920: return s.fit(s.png(T+f'out/{ENDING}/{k:04d}.png')).astype(np.uint8)
         if k>=B(107)+10: return s.intro(198-2*(k-BACK))
         if 541<=k<685:
-            i=k-541; p=T+f'c1/o/{i:06d}.png' if i>=26 else T+f'c1/f/{i:06d}.png'; return s.fit(s.png(p)).astype(np.uint8)
+            i=k-541; q=lambda i:s.png(T+f'c1/o/{i:06d}.png' if i>=26 else T+f'c1/f/{i:06d}.png'); o=s.caption(q(i),k,'c1',572,667); o=s.lay(s.up(o),s.up(q(76)),(148,452,652,508),float(st(608,617,k)*(1-st(667,674,k)))) if k>608 else o; return (s.fit(o)+.5).clip(0,255).astype(np.uint8)
         if 1009<=k<1098:
             if s.C is None: from c3 import C3; s.C=C3(s.W,s.H)
             from looks import srgb as sg; return (sg(s.C.frame(k-1009))+.5).clip(0,255).astype(np.uint8)
@@ -112,7 +127,9 @@ class Film:
         if 2429<=k<2505:
             if k>=2445: u=over(u,T+'wall/mag',k-2485,40)
             return s.label7(u,k) if k<2483 else (u+.5).clip(0,255).astype(np.uint8)
-        if 3309<=k<3349 and os.path.isdir(T+'wall/drop'): return over(u,T+'wall/drop',k-3313,15)
+        if 3298<=k<3355:
+            u=over(u,T+'wall/drop',k-3313,15) if k<3349 else u; return (s.fit(s.label11(u,k))+.5).clip(0,255).astype(np.uint8)
+        if 868<=k<930: u=s.fit(s.caption(u,k,'c2',869,917))
         return (u+.5).clip(0,255).astype(np.uint8)
 if __name__=='__main__':
     if sys.argv[1]=='seg':

@@ -10,9 +10,12 @@
 | The golden bullet with the name, over a white field or evening dunes with a huge sun | `ridge.py` `dune2.py` `dune2d.py` `figure.py` `figprep.py`, put into the film by `c3.py` `asm.py` | Blender; the bullet must read as a bullet at 390 px: brass, a clear tip, the name along it |
 | A man thrown out of a vehicle, red without the vehicle | `thrown.py` `c2men.py` | his outline by hand on a few frames, the rest between them |
 | A wave of light runs over the real surfaces, the world turns white, only the enemy stays red | `kills.py` `pulse.py` `deep.py` `follow.py` `sil.py` `unhud.py` `hud.py` `looks.py` | no camera needed, one depth map per second frame |
+| The same white world without buttons and minimap | `ground`, `melt`, `grain`, `ridge` in `kills.py` | light and depth are stretched under the panels like a skin, the grain comes from the nearest clean ground |
 | Night turns into dawn at the kill | `dawn` in `kills.py` | |
+| The day ends at the last kill: a huge pale sun on the skyline behind the enemy | `dusk`, `warning` in `kills.py` | the sun hangs on the tracked point of the enemy; thin branches must stay in front of the sky |
 | Back up to the map with the closing words on the sea, the last frame meets the first | `outro.py` `relabel.py` | `relabel.py` changes names or words on finished map pictures in 3 s a frame instead of rendering the flight again |
 | A caption that the recording blurs or cuts short | `cap7.py` `capfix.py`, `label7` in `asm.py` | letters averaged over several frames, laid over the effect |
+| A caption smeared over the minimap | `caps12.py`, `caption` in `asm.py` | the same words set again with the game's own letters from later captions |
 | Shots and hits of the game on their frames over the song | `sound.py` | |
 
 `film.py` is the cut (film frame to source frame, slow motion), `asm.py` turns a film frame into the finished picture and renders pieces of 36 frames. Models that are not in `setup.sh` go to `projects/<name>/lab/`: `models3d/Soldier.glb` (three.js examples), EfficientSAM (`seg/`), Real-ESRGAN for ncnn (`esr/`).
