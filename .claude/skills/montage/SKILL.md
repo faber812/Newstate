@@ -22,6 +22,7 @@ Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always
 
 Traps already paid for:
 - The recorder drops frames and lags in sound. Shots belong on the frames where the ammo counter drops.
+- A frame the recorder dropped shows up as a repeat. Draw it anew from the frame before and the frame after the repeat, and check that those two really differ.
 - Clips that were already edited have zoom-blur at the joins. `scout` lists them as cuts; stay clear by 0.15 s.
 - White letters on hills break up. Give the word a height (`z`) so it floats level, and turn it to face the final camera.
 - Clouds behind a camera that pulls back will hide the subject. Let them thin out over time (`puffs` with two times).

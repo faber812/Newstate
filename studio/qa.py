@@ -27,6 +27,8 @@ def check(p, still=(), kills=(), sheet=None):
         if not any(x - .05 <= a / fps and b / fps <= y + .05 for x, y in still): bad.append(f'frozen picture {t(a)}-{t(b)}')
     dup = d < .06; rep = runs((np.convolve(dup, np.ones(int(fps)), 'same') / fps > .30), int(.5 * fps))
     for a, b in rep: note.append(f'stutter: over 30% repeated frames {t(a)}-{t(b)}')
+    one = [k + 1 for k in np.where(dup)[0] if not any(x - .05 <= k / fps <= y + .05 for x, y in still)]
+    if 0 < len(one) <= 12: note.append('repeated frames, draw them anew with slowmo: ' + ', '.join(f'{t(k)} (frame {k})' for k in one))
     for k in range(1, n - 1):                                 # odd frame out: unlike both neighbours, which match each other
         s = np.abs(F[k + 1] - F[k - 1]).mean()
         if min(d[k - 1], d[k]) > 9 and s < .35 * min(d[k - 1], d[k]): bad.append(f'one-frame glitch {t(k)}')
