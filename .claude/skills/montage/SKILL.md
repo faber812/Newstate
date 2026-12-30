@@ -11,7 +11,8 @@ Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always
 4. **One idea.** Write the timeline as a table: video time, picture, which beat it lands on. Kills go on beats by choosing the in-point, not by speeding the fight up. Show the idea in two lines and go on without waiting unless the user asked to choose.
 5. **Try the big move cheaply.** Stills first, then a small preview. `studio.world still` takes seconds, a full flight takes 15 minutes. Fix composition on stills.
 6. **Build.** The pieces do not depend on each other, so render the flight in the background and do the rest meanwhile:
-   - `studio.world` island flight over real terrain, names lying on the ground, clouds to fly through
+   - `studio.island` ready flights: `hop` from one fight to the next, `finale` with the whole island; places already shown are gold, so a series fills the island
+   - `studio.world` renders them over real terrain, names lying on the ground, clouds to fly through
    - `studio.cut` shot list with exact frames, speed ramps and cloud transitions (`cloud_in`, `cloud_out`)
    - `studio.slowmo` true in-between frames for the best kill, `studio.freeze` camera move inside a frozen frame
    - `studio.gamesound` shots without voices and old music, `studio.mix` song plus game, loudness and peaks

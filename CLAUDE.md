@@ -11,6 +11,7 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - Calm, bright, few effects. It should not look heavily edited.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
 - 10-15 s for a trial, and the last picture gives viewers something to answer in the comments.
+- The "WHERE NEXT?" series: fights joined by island flights through clouds, shown places gold, the rest white. Viewers name the next one.
 
 ## Rules for this repository
 - It is public. Never commit footage, songs, game maps, Drive links, nicks or anything personal. `projects/*` is ignored except the template.

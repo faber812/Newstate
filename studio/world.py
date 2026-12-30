@@ -10,13 +10,14 @@ pitch -90 looks straight down, yaw 0 looks north, 90 east.
 flight.json: {"fps":60,"size":[1920,1080],"clouds":0.3,
   "keys":[{"t":0,"x":0,"y":0,"alt":1500,"pitch":-30,"yaw":75,"fov":62[,"roll":0]},...],
   "puffs":[[x,y,radius,strength[,t0,t1,strength1]],...]  extra cloud banks to fly through (or to thin out over time); below 0 clears the sky
-  "words":[{"text":"MYLTA","x":..,"y":..,"width":900,"yaw":75,"tall":1.8,"font":"a.ttf",
+  "words":[{"text":"MYLTA","x":..,"y":..,"width":900,"yaw":75,"tall":1.8[,"font":"a.ttf"],
             "color":"#fff","color2":"#fff","in":0.5,"fade":0.3[,"out":2.0][,"z":220]},...]}
             letters lie on land or sea; with "z" they float level at that height, so hills don't bend them
 """
 import argparse, json, math, os, subprocess, time
 import cv2, numpy as np
 from numba import njit, prange
+from . import HOME
 
 # sun azimuth/elevation; ground sun, ground sky, horizon at the sun, horizon away, zenith, cloud sun, cloud sky (linear)
 LOOKS = {
@@ -305,7 +306,7 @@ def words(W):
     if not W: z = np.zeros((4, 4, 2), np.uint8); return (z, z, z), np.zeros((0, 18), np.float32)
     tiles, rows = [], []; lin = lambda h: [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)]
     for w in W:
-        f = ImageFont.truetype(w['font'], 220)
+        f = ImageFont.truetype(w.get('font') or f'{HOME}/fonts/BarlowCondensed-SemiBold.ttf', 220)
         if w.get('weight'): f.set_variation_by_axes([w['weight']] if np.isscalar(w['weight']) else w['weight'])
         sp = w.get('space', .04) * 220; T = w['text']; X = [f.getlength(T[:i + 1]) - f.getlength(T[i]) + sp * i for i in range(len(T))]; x0, y0, x1, y1 = f.getbbox(T); pad = 56; im = Image.new('L', (int(X[-1] + f.getlength(T[-1])) + 2 * pad, y1 - y0 + 2 * pad)); d = ImageDraw.Draw(im)
         for c, x in zip(T, X): d.text((pad + x, pad - y0), c, 255, font=f)
