@@ -2,7 +2,8 @@
 
   python -m studio.qa final.mp4 [--still 12.1-13.0 ...] [--kills 4.10,6.52] [--sheet qa.jpg]
 Finds dark or black stretches, frozen picture, one-frame glitches, drops, clipping, silence, late kills.
---still marks intentional freezes. A clean report is not taste: look at the sheet and run the critic as well.
+--kills are the seconds when the deciding shot lands (the feed line comes about 0.1 s later), --still marks intentional
+freezes. A clean report is not taste: look at the sheet and run the critic as well.
 """
 import argparse, subprocess, sys
 import cv2, numpy as np, librosa, pyloudnorm
@@ -15,8 +16,7 @@ def runs(m, k):
 
 
 def check(p, still=(), kills=(), sheet=None):
-    bad, note = [], []; i = probe(p); fps = i['fps']; err = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'null', '-'], capture_output=True, text=True).stderr.strip()
-    if err: bad.append(f'decode errors: {err[:120]}')
+    bad, note = [], []; i = probe(p); fps = i['fps']; dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', p, '-f', 'null', '-'], stderr=subprocess.PIPE, text=True)
     if (i['w'], i['h']) not in ((1920, 1080), (1080, 1920)): bad.append(f"size {i['w']}x{i['h']}")
     if abs(fps - 60) > .01: note.append(f'{fps:.2f} fps')
     if i['pix'] != 'yuv420p': bad.append(f"pixel format {i['pix']} will not play everywhere")
@@ -47,8 +47,10 @@ def check(p, still=(), kills=(), sheet=None):
             elif abs(o) > 45: bad.append(f'kill {k:.2f}s: sound is {o:+d} ms off')
     if sheet:
         N = 40; idx = np.linspace(0, n - 1, N).astype(int); T = []; sel = '+'.join(f'eq(n,{k})' for k in idx)
-        for k, f in zip(idx, frames(p, 384, 216, vf=f"select='{sel}',setpts=N/TB")): f = f.copy(); cv2.putText(f, t(k), (6, 208), 0, .6, (0, 0, 0), 4); cv2.putText(f, t(k), (6, 208), 0, .6, (255, 255, 255), 1); T.append(f)
+        for k, f in zip(idx, frames(p, 384, 216, vf=f"select='{sel}',setpts=N/{fps:.6f}/TB")): f = f.copy(); cv2.putText(f, t(k), (6, 208), 0, .6, (0, 0, 0), 4); cv2.putText(f, t(k), (6, 208), 0, .6, (255, 255, 255), 1); T.append(f)
         T += [np.zeros_like(T[0])] * (-len(T) % 5); cv2.imwrite(sheet, np.vstack([np.hstack(T[r:r + 5]) for r in range(0, len(T), 5)])[..., ::-1])
+    err = dec.communicate()[1].strip()
+    if err: bad.append(f'decode errors: {err[:120]}')
     note.insert(0, f"{i['w']}x{i['h']} {fps:.0f} fps, {n} frames, {n / fps:.2f}s, {i['mbps']:.1f} Mbit/s, {i['bytes'] / 1e6:.0f} MB"); return bad, note
 
 
