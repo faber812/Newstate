@@ -23,3 +23,13 @@
 `film.py` is the cut (film frame to source frame, slow motion), `asm.py` turns a film frame into the finished picture and renders pieces of 36 frames. Models that are not in `setup.sh` go to `projects/<name>/lab/`: `models3d/Soldier.glb` (three.js examples), EfficientSAM (`seg/`), Real-ESRGAN for ncnn (`esr/`).
 
 Order that saves the most time: cut table and sound first, then one still per effect at half size, then the long 3D renders in the background, then all pieces, then `studio.qa` and the critic.
+
+## Ideas shown as pictures
+
+`ideas/` holds the scripts of single pictures that sell an idea before anything is filmed. They read the finished film and the baked island, take 5 s to 4 min each, and use the folder `projects/ideas03`.
+
+| Picture | Files |
+|---|---|
+| A white gallery under a glass roof, every kill an oil painting in a gold frame | `oil.py` (brush strokes along the shapes, with relief), `plates.py` (frames without interface), `hall.py` (Blender) |
+| The bullet's golden trail writes the nick over the whole island | `sign.py`, a one-line script font, the nick from `NICK` |
+| New Year: salvos over the island at night, the last one writes the year | `salute.py` |
