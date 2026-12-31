@@ -66,12 +66,15 @@ Copy the folder to `projects/<name>/at/`, replace `ny27` with that name, put the
 | What you see | Files | Notes |
 |---|---|---|
 | Cut | `clock.py` | film frame -> source frame; kills on beats by the in-point, two stretches 1.3 % longer |
-| Look | `at.py` (`paint`, `rime`, `skyof`, `far`) | palette per step of the evening, wave by depth maps, frost by hue, sky found by brightness and hue; scene table `SC` says where a sky exists at all |
+| Look | `at.py` (`paint`, `rime`, `skyof`, `far`) | palette per step of the evening, wave by depth maps, frost by hue and a little more of it with every kill (`RIME`), sky found by brightness and hue and grown over lens reflections; scene table `SC` says where a sky exists at all |
+| Light that runs from the enemy without trembling | `steady.py`, `far` in `at.py` | every depth map has its own scale: neighbouring maps are compared after the camera's shift, three are averaged. The front lights a surface in three frames and fades behind it over fifteen; a narrow front blinks on walls close to the camera |
+| Kill feed and captions on any ground | `feed`, `caption` in `at.py`, `cap7.py`, `cap10.py` | the dark plate of a feed line is darkened further instead of being frosted; a caption covered by another player's is put together again from its own later letters |
+| Camera of the turns, sun and clouds in place | `skytrk.py`, `compass.py`, `camfix.py` | the game's own compass strip corrects the drift of the tracked camera |
 | Shutter | `at.py` (`plate`, `shutter`) | average along optical flow; standing things (interface, captions) neither smear nor are smeared over |
 | Camera of the jump | `pose.py`, `place.py`, `tri.py`, `pnp.py` | two straight directions of a building give pitch and heading, then points on the ground, then roofs |
 | Letters in the yard | `letters.py`, `sign.py`, `canopy.py`, `huda.py` | extruded font outlines with snow on the edges, hidden by the parachute and by the buttons |
-| Winter island and sunrise | `hill.py`, `dawn.py`, `sky.py` | needs the maps from `setup.sh erangel` and `studio.world bake` |
-| Sound | `sound2.py` | game sound runs without a break on the film's clock, song 1.5 dB above the loudest shots, a crack of the burst on every kill |
+| Winter island and sunrise | `hill.py`, `dawn.py`, `sky.py`, `thanks.py` | needs the maps from `setup.sh erangel` and `studio.world bake`; `thanks.py` moves the last words in finished pieces |
+| Sound | `sound2.py`, `ammo.py` | game sound runs without a break on the film's clock, song 1.5 dB above the shots. `ammo.py` compares shots with the ammo counter: this recorder is 40 ms late all the time, one shift cures it. No shot is moved or doubled, the one nearest to the kill gets a little louder |
 | Checks | `glit.py`, `jump.py`, `sync.py`, `full.py`, `pv.py`, `srcs.py` | odd and repeated frames, light jumps that the recording does not have, shots against muzzle flashes |
 
 Render in pieces of one beat (40 frames at 90 BPM), four workers take about 15 minutes for the whole film.

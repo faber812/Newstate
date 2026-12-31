@@ -44,7 +44,9 @@ def check(p, still=(), kills=(), sheet=None):
         note.append(f'{L:.1f} LUFS, true peak {pk:.1f} dB')
         on = librosa.onset.onset_strength(y=y.mean(0), sr=sr, hop_length=240, n_fft=960)
         for k in kills:
-            c = int(k * 200); w = on[max(c - 16, 0):c + 24]; o = (int(w.argmax()) - min(c, 16)) * 5
+            # automatic fire puts the next shot 60-90 ms later and often louder: the nearest clear hit counts, not the strongest
+            c = int(k * 200); w = on[max(c - 16, 0):c + 24]; top = [i for i in range(len(w)) if w[i] >= .6 * w.max() and w[i] == w[max(i - 2, 0):i + 3].max()]
+            o = min(((i - min(c, 16)) * 5 for i in top), key=abs)
             if w.max() < 2.5 * np.median(on): note.append(f'kill {k:.2f}s: no hit in the sound near it')
             elif abs(o) > 45: bad.append(f'kill {k:.2f}s: sound is {o:+d} ms off')
     if sheet:

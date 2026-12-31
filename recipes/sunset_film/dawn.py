@@ -111,7 +111,7 @@ EXPO=.60
 def lines():
     """the last words on the snow in the shade: (mask, soft shadow, colour picture, first frame)"""
     from PIL import Image,ImageDraw,ImageFont; O=[]
-    for txt,size,axes,track,y,c0,c1,f in (('THANKS FOR WATCHING',40,(640,104),.20,838,(1.,.97,.93),(1.,.97,.93),3690),(os.environ.get('NICK','XZ'),112,(900,118),.055,926,(1.,.20,.09),(1.,.62,.12),3702),('FOLLOW FOR MORE',40,(640,104),.20,1012,(1.,.97,.93),(1.,.97,.93),3714)):
+    for txt,size,axes,track,y,c0,c1,f in (('THANKS FOR WATCHING',40,(640,104),.20,838,(1.,.97,.93),(1.,.97,.93),3630),(os.environ.get('NICK','XZ'),112,(900,118),.055,926,(1.,.20,.09),(1.,.62,.12),3650),('FOLLOW FOR MORE',40,(640,104),.20,1012,(1.,.97,.93),(1.,.97,.93),3670)):
         k=3; F_=ImageFont.truetype(FO,size*k); F_.set_variation_by_axes([axes[0],axes[1]]) if [a_['name'] for a_ in F_.get_variation_axes()][0] in (b'Weight','Weight') else F_.set_variation_by_axes([axes[1],axes[0]]); X=[0.]
         for i,ch in enumerate(txt): X.append(X[-1]+F_.getlength(ch)+track*size*k)
         w=X[-1]-track*size*k; im=Image.new('L',(W*k,int(size*2.4)*k)); d=ImageDraw.Draw(im); [d.text((W*k/2-w/2+x,im.height/2),ch,255,font=F_,anchor='lm') for x,ch in zip(X,txt)]
@@ -120,7 +120,7 @@ def lines():
 _L=None
 def lettered(g,F):
     global _L
-    if F<3690: return g
+    if F<3630: return g
     if _L is None: _L=lines()
     for m,sh,c,f in _L:
         u=float(ss(F,f,f+20))

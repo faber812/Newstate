@@ -12,23 +12,26 @@ SH=1.5      # the song stands this much above the shots
 GAIN=dict(A=0.,B=0.,C=1.,D=1.,E=4.,F=9.,G=6.,H=3.)
 def game():
     g=np.zeros((2,M+SR),np.float32); X=np.arange(n)
-    for s in 'ABCDEFGH':
-        S=[q for q in SEG if q[4]==s]; b=[q[0] for q in S]+[S[-1][1] if s!='H' else 3480]; v=[q[2] for q in S]+[S[-1][2]+(b[-1]-S[-1][0])*S[-1][3]]; i0=int((b[0]/60-.03)*SR); i1=int((b[-1]/60+.12)*SR); i0=max(i0,0); t=np.arange(i0,i1)/SR*60; p=np.interp(t,b,v); p=np.where(t<b[0],v[0]+(t-b[0]),np.where(t>b[-1],v[-1]+(t-b[-1]),p))/60*SR; x=np.stack([np.interp(p,X,src_[c]) for c in (0,1)]).astype(np.float32); f=np.ones(len(t)); a=np.clip((t-(b[0]-1.8))/1.8,0,1) if b[0] else 1.; z=np.clip((b[-1]+7.2-t)/7.2,0,1)**1.5; x*=(f*a*z*10**(GAIN[s]/20)).astype(np.float32); pk=np.percentile(np.abs(x),99.95); print(s,'src %.2f-%.2f s'%(v[0]/60,v[-1]/60),'peak %.2f'%pk,end=' | '); g[:,i0:i1]+=x
+    for s in dict.fromkeys(q[4] for q in SEG):
+        S=[q for q in SEG if q[4]==s]; b=[q[0] for q in S]+[S[-1][1] if s!='H' else CUTS[-1]]; v=[q[2] for q in S]+[S[-1][2]+(b[-1]-S[-1][0])*S[-1][3]]; i0=int((b[0]/60-.03)*SR); i1=int((b[-1]/60+(.12 if s!='H' else .22))*SR); i0=max(i0,0); t=np.arange(i0,i1)/SR*60; p=np.interp(t,b,v); p=(np.where(t<b[0],v[0]+(t-b[0]),np.where(t>b[-1],v[-1]+(t-b[-1]),p))+LAG)/60*SR; x=np.stack([np.interp(p,X,src_[c]) for c in (0,1)]).astype(np.float32); f=np.ones(len(t)); a=np.clip((t-(b[0]-1.8))/1.8,0,1) if b[0] else 1.; tl=7.2 if s!='H' else 13.; z=np.clip((b[-1]+tl-t)/tl,0,1)**1.5; x*=(f*a*z*10**(GAIN[s]/20)).astype(np.float32); pk=np.percentile(np.abs(x),99.95); print(s,'src %.2f-%.2f s'%(v[0]/60,v[-1]/60),'peak %.2f'%pk,end=' | '); g[:,i0:i1]+=x
     print(); return g[:,:M]
-ACC=dict(k1=(.080,-7),k2=(.068,-7),k4=(.052,-4),k6=(-.064,-5),k8=(-.128,-5)); LOW=dict(k4=(-.092,-6))      # a neighbouring shot of the same burst lends its crack to the kill and steps back itself
-def crack(g,c,w=.028):
-    w=int(w*SR); c=int(c*SR); e=np.abs(sosfilt(butter(2,1200,'highpass',fs=SR,output='sos'),g[:,c-w-2400:c+w],axis=1)).max(0)[2400:]; return c-w+int(np.argmax(np.diff(np.convolve(e,np.ones(96)/96,'same'))))
-def accent(g):
-    for k,(dt,db) in list(ACC.items())+list(LOW.items()):
-        t=KILL[k]/60; c=crack(g,t+dt,.012 if (k,(dt,db)) in LOW.items() else .028); a,b=c-int(.004*SR),c+int(.066*SR); x=g[:,a:b].copy(); n=x.shape[1]; f=np.ones(n); f[:96]=np.linspace(0,1,96); m=int(.03*SR); f[-m:]=np.linspace(1,0,m)**1.2; q=np.full(n,10**(db/20)); r=240; q[:r]=np.linspace(1,q[r],r); q[-r:]=np.linspace(q[-r],1,r); g[:,a:b]*=q
-        if (k,(dt,db)) not in LOW.items() or ACC.get(k)==(dt,db):
-            i=int(t*SR)-int(.004*SR); g[:,i:i+n]=g[:,i:i+n]*(1-.45*f)+x*f*1.12
-        print('accent',k,'%+.0f ms'%((c/SR-t)*1000),end=' ')
+LAG=2.4      # frames the recorder's sound comes after its picture: measured on the ammo counter (ammo.py), the same in every scene
+UP=dict(k1=5.5)      # the next shot of the burst is louder there
+def lift(g):
+    """the shot of the recording that lies nearest to the kill gets a little louder; nothing is moved or doubled"""
+    e=np.abs(sosfilt(butter(2,1200,'highpass',fs=SR,output='sos'),g,axis=1)).max(0); h=48; q=e[:len(e)//h*h].reshape(-1,h).max(1)
+    for k,F in KILL.items():
+        c=int(F/60*1000); best=None
+        for i in range(c-62,c+58):
+            pk=q[i:i+14].max(); fl=q[i-10:i-1].mean()+1e-4
+            if q[i]>1.7*fl and pk>.05: w=pk/(fl+.03)*max(1-abs(i-c)/70,.05); best=(w,i,pk) if best is None or w>best[0] else best
+        if best is None: print(k,'no shot',end=' | '); continue
+        i=best[1]; near=np.sort(q[max(c-900,0):c+500])[-60:].mean(); up=min(max(20*np.log10(1.2*near/best[2]),UP.get(k,1.5)),8.); t=np.arange(int((i-12)*h),int((i+170)*h)); x=(t/h-i)/1000.; f=np.where(x<0,np.clip(1+x/.010,0,1),np.where(x<.045,1.,np.clip(1-(x-.045)/.12,0,1))); f=f*f*(3-2*f); g[:,t]*=10**(up*f/20); print(k,'shot at %+d ms, %.2f, %+.1f dB'%(i-c,best[2],up),end=' | ')
     print(); return g
 def aac(x,o):
     import subprocess; sf.write(T+'tmp.wav',x.T,SR,subtype='FLOAT'); subprocess.run(['ffmpeg','-v','error','-y','-i',T+'tmp.wav','-c:a','aac','-b:a','320k','-aac_pns','0','-aac_is','0',o],check=True); y=sound(o,SR); return np.abs(resample_poly(y,4,1,axis=1)).max(0)
 if __name__=='__main__':
-    g=accent(game()); m=pyloudnorm.Meter(SR); BL=lambda v:sosfilt(butter(1,60,'highpass',fs=SR,output='sos'),v,axis=1)
+    g=lift(game()); m=pyloudnorm.Meter(SR); BL=lambda v:sosfilt(butter(1,60,'highpass',fs=SR,output='sos'),v,axis=1)
     def mom(v,h=.4):
         k=int(h*SR); q=v.mean(0)[:M//k*k].reshape(-1,k); return 10*np.log10((BL(v)[:,:M//k*k].reshape(2,-1,k)**2).mean((0,2))+1e-9)
     g=np.where(np.abs(g)>.62,np.sign(g)*(.62+.30*np.tanh((np.abs(g)-.62)/.30)),g)

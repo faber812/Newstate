@@ -72,4 +72,11 @@ Traps already paid for:
 - The kill caption has pale yellow letters: a look that works by hue takes them for grass or frost, and an open shutter smears them in fast turns. Cut the letters out of both (`caption()` in `recipes/sunset_film/at.py`).
 - A look for indoors may start only when no yard, tree or sky is left in the picture. Go through every scene for green spots at the end (count green pixels per frame).
 - The AAC encoder of ffmpeg adds up to 4 dB to single peaks. Encode with `-aac_pns 0 -aac_is 0`, measure the encoded file, not the mix.
-- The check wants the loudest hit within 45 ms of the kill. In a burst, lend the kill the crack of the neighbouring shot and take that one down by 5 dB.
+- Never move, double or take down shots of a burst: an uneven rhythm of fire is what the creator hears as lag. Measure the recorder's delay on the ammo counter (`recipes/sunset_film/ammo.py`), shift the whole game sound once, and lift the shot nearest to the kill by a few dB. The check takes the nearest clear hit.
+- A narrow front of light blinks on walls close to the camera, and depth maps of single frames have a scale of their own, so the front jumps back and forth. One steady scale for the whole move, a quick rise and a slow fade behind the front (`steady.py`, `paint` in `recipes/sunset_film/at.py`).
+- A look that works by hue leaves a coloured edge round letters or objects put into the picture. Work out the look on the frame without them, then keep their own area free of it.
+- Falling snow over dark or sunlit things reads as scratches on the picture. Let it start with the cold light, not in the golden hour, and leave it out when the camera flies past something close.
+- Where the camera flies through an object (a parachute, a wall), close the shutter for those frames and take the glow down: ten smeared frames look like a fault, sharp ones look like a move.
+- A sun that comes back in a later scene must stand lower than before. Write its height above the ground line for every scene next to each other.
+- End the last fight before the game piles its red banners over the caption. If the caption lies on the small map, take its letters from the median over time and lay them on a dark strip (`recipes/sunset_film/at.py`).
+- New words on a finished shot need no new render: turn the tone curve round, put the letters into the light, apply the curve again (`recipes/sunset_film/thanks.py`).
