@@ -10,7 +10,9 @@
 | The golden bullet with the name, over a white field or evening dunes with a huge sun | `ridge.py` `dune2.py` `dune2d.py` `figure.py` `figprep.py`, put into the film by `c3.py` `asm.py` | Blender; the bullet must read as a bullet at 390 px: brass, a clear tip, the name along it |
 | A man thrown out of a vehicle, red without the vehicle | `thrown.py` `c2men.py` | his outline by hand on a few frames, the rest between them |
 | A wave of light runs over the real surfaces, the world turns white, only the enemy stays red | `kills.py` `pulse.py` `deep.py` `follow.py` `sil.py` `unhud.py` `hud.py` `looks.py` | no camera needed, one depth map per second frame |
-| The same white world without buttons and minimap | `ground`, `melt`, `grain`, `ridge` in `kills.py` | light and depth are stretched under the panels like a skin, the grain comes from the nearest clean ground |
+| The same white world without buttons and minimap | `ground`, `melt`, `grain` in `kills.py` | light and depth are stretched under the panels like a skin, the grain comes from the nearest clean ground |
+| An enemy on a crest whose slope lies under the interface | `hill` in `kills.py` | only the crest stays real, below it smooth snow with a soft edge; the skyline is read from the sky and carried on behind panels. Copied texture looked like tiles |
+| A red figure whose automatic outline tears | `outline` in `kills.py`, `mask6.py` | rough areas by hand on every second frame clean the outlines, the shapes in between are blended by distance |
 | Night turns into dawn at the kill | `dawn` in `kills.py` | |
 | The day ends at the last kill: a huge pale sun on the skyline behind the enemy | `dusk`, `warning` in `kills.py` | the sun hangs on the tracked point of the enemy; thin branches must stay in front of the sky |
 | Back up to the map with the closing words on the sea, the last frame meets the first | `outro.py` `relabel.py` | `relabel.py` changes names or words on finished map pictures in 3 s a frame instead of rendering the flight again |

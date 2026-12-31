@@ -42,6 +42,7 @@ Traps already paid for:
 - A white world with buttons left in it looks like plaster. Take the whole interface out, or stay in the colours of the game.
 - One effect used three times is a stock effect. Give the last kill a picture of its own.
 - A tiny bright copy of letters gives a retouched place away. Copy grain only from ground without interface.
+- Where half of the ground lies under buttons, do not patch it piece by piece: keep the clean part and let the rest be one smooth surface with a soft edge.
 - Letters on frames made by RIFE come out doubled (nick, map names). Render those frames for real.
 - Red belongs to the man, not to the vehicle he sits in.
 - Look at every letter of a display font before using it in another alphabet: Unbounded has odd Cyrillic letters, Montserrat is clean.

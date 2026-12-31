@@ -7,9 +7,9 @@ SP=dict(
  c2=dict(near=2.5,far=300.,ks=(502,571),un=(430,470,506,520,545,565),mask=1,own=((148,452,640,508,518),),off=((730,776,1190,900),(925,700,1130,800),(0,500,90,556))),
  c4=dict(near=1.6,far=26.,ks=(1126,1227)),
  c5=dict(near=2.0,far=260.,ks=(1440,1503)),
- c6=dict(near=1.6,far=16.,ks=(1754,1797),un=(1700,1740,1757,1770,1790),hb=.85,hold=1783.5,red=.12,mask=1,lift=2.9,own=((148,452,556,508,1762),(733,668,1206,744,1767))),
+ c6=dict(near=1.6,far=16.,ks=(1754,1797),un=(1700,1740,1757,1770,1790),hb=.85,hold=1783.5,red=.12,mask=1,outline='c6b',lift=2.9,own=((148,452,556,508,1762),(733,668,1206,744,1767))),
  c7=dict(near=2.0,far=120.,ks=(2050,2079),un=(1900,1980,2050,2060,2070),red=.05),
- c9=dict(near=1.8,far=400.,ks=(2440,2473),un=(2300,2380,2445,2455,2468),red=.05,mask=1,ref=2466,sky=24,low=232,grain=.5,own=((716,668,1222,746,2451),),off=((136,440,640,512),(136,512,640,604),(926,664,1290,752),(545,210,820,290)),ridge=(136,640)),
+ c9=dict(near=1.8,far=400.,ks=(2440,2473),un=(2300,2380,2445,2455,2468),red=.05,mask=1,ref=2466,sky=24,low=232,own=((716,668,1222,746,2451),),off=((136,440,640,512),(136,512,640,604),(926,664,1290,752),(545,210,820,290)),hill=((136,640,440),(940,1068,0),(1640,1876,700)),real=((770,300),(1640,300),(1600,800),(1390,800),(1330,640),(1060,565),(900,535),(800,535))),
  c10=dict(near=1.6,far=400.,ks=(2620,2691),un=(2530,2580,2645,2660,2675,2686),sky=30,lum=72),
  c11=dict(near=1.2,far=600.,ks=(2868,2931),un=(2760,2830,2873,2890,2920),red=.062,sky=44,lum=122,own=((640,668,1284,746,2877),)),
  c12=dict(near=1.2,far=400.,ks=(3070,3131),un=(2965,3010,3050,3075,3100,3125),sky=44,lum=122),
@@ -51,7 +51,17 @@ class Kill:
     def mask(s,k):
         x=spos(k)
         if s.n=='c2' and x<517: from thrown import fly; return s.fit(np.clip(fly(x)[1],0,1))[...,None]
+        if s.p.get('outline'): return s.outline(x)
         a=[int(q[:5]) for q in sorted(os.listdir(f'projects/film02/tmp/mask/{s.n}'))]; f=lambda j:cv2.imread(f'projects/film02/tmp/mask/{s.n}/{j:05d}.png',0).astype(np.float32)/255; fade=float(np.clip((a[-1]+4-x)/4,0,1)); lo=max([q for q in a if q<=x+.01],default=a[0]); hi=min([q for q in a if q>=x-.01],default=a[-1]); u=0 if lo==hi else (x-lo)/(hi-lo); m=f(lo)*(1-u)+(f(hi)*u if u else 0); m=cv2.GaussianBlur(m,(0,0),1.); return np.clip(cv2.resize(m,(s.W,s.H),interpolation=cv2.INTER_LINEAR)*1.15,0,1)[...,None]*fade
+    def outline(s,x):
+        """the enemy between two hand-cleaned key frames: both outlines moved to where he is now, then the mean of their distances to the edge, so there is always one clean man"""
+        d=f"projects/film02/tmp/mask/{s.p['outline']}/"
+        if not hasattr(s,'_ol'):
+            s._ol={}
+            for q in sorted(os.listdir(d)):
+                m=(cv2.imread(d+q,0)>127).astype(np.uint8); e=cv2.distanceTransform(m,cv2.DIST_L2,5)-cv2.distanceTransform(1-m,cv2.DIST_L2,5); yy,xx=np.nonzero(m[:372]); s._ol[int(q[:5])]=(e.astype(np.float32),np.float32([np.median(xx),yy.min()]))
+        a=sorted(s._ol); fade=float(np.clip((a[-1]+4-x)/4,0,1)); x=min(max(x,a[0]),a[-1]); lo=max(q for q in a if q<=x); hi=min(q for q in a if q>=x); u=0 if lo==hi else (x-lo)/(hi-lo); (A,p),(B,q)=s._ol[lo],s._ol[hi]; c=p*(1-u)+q*u; mv=lambda e,d:cv2.warpAffine(e,np.float32([[1,0,d[0]],[0,1,d[1]]]),(960,540),borderMode=cv2.BORDER_REPLICATE); e=mv(A,c-p)*(1-u)+mv(B,c-q)*u
+        return cv2.resize(np.clip(e/1.6+.5,0,1),(s.W,s.H),interpolation=cv2.INTER_LINEAR)[...,None]*fade
     def pick(s,k,w,g):
         """the enemy alone: his outline where there is one, else what differs from the ground round the point of the hit"""
         if s.p.get('mask'): return s.mask(k)
@@ -75,13 +85,25 @@ class Kill:
             E=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)); s._vm=cv2.dilate(a|b,E(9)).astype(np.float32); s._vs=cv2.dilate(b,E(7)).astype(np.float32); q=s.U.T; g=np.hypot(cv2.Sobel(cv2.GaussianBlur(q,(0,0),1.2),cv2.CV_32F,1,0),cv2.Sobel(cv2.GaussianBlur(q,(0,0),1.2),cv2.CV_32F,0,1)); e=cv2.GaussianBlur(cv2.dilate(st(.015,.07,g).astype(np.float32),E(7)),(0,0),2.); s.hm=s.fit(1-.92*np.clip(e+s.p.get('hb',.35)*cv2.GaussianBlur((q<.985).astype(np.float32),(0,0),2),0,1).astype(np.float32))
             up=lambda m:cv2.resize(m,(s.W,s.H),interpolation=cv2.INTER_LINEAR); s._va=up(cv2.GaussianBlur(s._vs,(0,0),2.5))[...,None]
         return s._vm
-    def ridge(s,f,b):
-        """the line between hill and sky, carried on from both sides of a panel that covers it"""
-        x0,x1=[v//2 for v in s.p['ridge']]; m=s._sky>.5; top=lambda x:float(np.median([(np.argmin(m[:,q]) if not m[:,q].all() else 540) for q in range(x-2,x+3)])); a,b1=top(x0-10),top(x1+10); ka=(a-top(x0-34))/24; kb=(top(x1+34)-b1)/24; X=np.arange(960,dtype=np.float32); L=x1-x0+20; t=np.clip((X-(x0-10))/L,0,1); y=a*(1+2*t)*(1-t)**2+L*ka*t*(1-t)**2+b1*t*t*(3-2*t)+L*kb*t*t*(t-1)
-        yy=np.arange(540,dtype=np.float32)[:,None]; M=np.clip(y[None]-yy+.5,0,1)[...,None]; inn=np.clip((X-x0+8)/4,0,1)*np.clip((x1+8-X)/4,0,1); M=np.where(inn[None,:,None]>0,M,np.clip(s._sky,0,1)[...,None]); q=s._sky>.97; q[:60]=False; sky=np.median(b[q],0) if q.sum()>400 else np.float32([.9,.92,.98]); g=f*(1-.42*np.exp(-((yy-y[None]-1.)/1.1)**2)*inn[None])[...,None]; return (g*(1-M)+sky*M).astype(np.float32)
+    def hill(s,B):
+        """a hill whose lower half lies under the interface: the crest with the enemy stays the real one, below it the hill goes on as smooth snow. Its skyline is read from the sky, and carried on where a panel or the man hides it"""
+        m=cv2.medianBlur((s._sky>.5).astype(np.uint8),5)>0; T=np.where(m.all(0),540,np.argmin(m,0)).astype(np.float32); X=np.arange(960,dtype=np.float32); lim=lambda v:float(np.clip(v,-.32,.32)); at=lambda x:float(np.median(T[max(x-3,0):x+4]))
+        for x0,x1,y0 in s.p['hill']:
+            x0//=2; x1//=2; b1=at(min(x1+10,955)); kb=lim((at(min(x1+34,956))-b1)/max(min(x1+34,956)-x1-10,8))
+            while x0<x1-60 and T[x0+2]<y0/2-3: x0+=2                       # as long as the panel does not reach the skyline it is still the real one
+            a=at(x0-8); ka=lim((a-at(x0-32))/24); L=x1-x0+18; t=np.clip((X-(x0-8))/L,0,1); y=a*(1+2*t)*(1-t)**2+L*ka*t*(1-t)**2+b1*t*t*(3-2*t)+L*kb*t*t*(t-1); T=np.where((X>=x0-8)&(X<=x1+10),y,T)
+        T=cv2.GaussianBlur(np.pad(T,24,'edge')[None],(0,0),2.)[0,24:-24]; q=s.W/1920; y=np.interp((np.arange(s.W)+.5)/s.W*960,X+.5,T)*2; d=np.arange(s.H,dtype=np.float32)[:,None]/q-y[None].astype(np.float32)
+        b=cv2.resize(B,(960,540),interpolation=cv2.INTER_AREA) if s.W!=960 else B; k=s._sky>.97; k[:60]=False; sky=np.median(b[k],0) if k.sum()>400 else np.float32([.9,.92,.98]); g=st(-60,640,d)[...,None]; o=np.float32([.975,.977,.995])*(1-g)+np.float32([.745,.745,.83])*g; o=o*(1-.40*np.exp(-((d-1.5)/2.2)**2))[...,None]; h=np.clip(.5-d*q,0,1)[...,None]; o=o*(1-h)+sky*h
+        w=np.zeros((540,960),np.float32); cv2.fillPoly(w,[np.int32(s.p['real'])//2],1.); w=cv2.resize(cv2.GaussianBlur(w,(0,0),13.),(s.W,s.H),interpolation=cv2.INTER_LINEAR); dx=np.abs(np.arange(s.W)/q-1004)[None]; w=np.where(d<0,np.exp(-(dx/62)**4)*np.clip(-d/6,0,1)*st(-190,-90,d),w)[...,None].astype(np.float32)
+        c=np.zeros((s.H,s.W),np.float32)                                    # the crosshair goes too
+        for x0,y0,x1,y1 in ((858,534,896,552),(1026,534,1062,552),(952,440,968,486),(952,612,968,656),(938,520,982,562),(902,478,938,514)): c[int(y0*q):int(y1*q),int(x0*q):int(x1*q)]=1
+        c=cv2.GaussianBlur(c,(0,0),2.2*q)[...,None]*st(4,12,d)[...,None]; B=B*(1-c)+cv2.GaussianBlur(cv2.medianBlur(B.astype(np.float32),5) if q<.6 else cv2.resize(cv2.medianBlur(cv2.resize(B,(960,540),interpolation=cv2.INTER_AREA).astype(np.float32),5),(s.W,s.H),interpolation=cv2.INTER_LINEAR),(0,0),9*q)*c
+        n=np.random.default_rng(1).normal(0,.0035,(s.H,s.W,1)).astype(np.float32); return np.clip(o+n,0,1.1)*(1-w)+B*w
     def melt(s,B):
         """in the paper world there is no interface: under the solid panels the ground goes on, its light from around them, its grain from beside them"""
-        s.plates(); b=cv2.resize(B,(960,540),interpolation=cv2.INTER_AREA) if s.W!=960 else B; h=s._vs if 'ridge' not in s.p else np.maximum(s._vs,cv2.dilate((s._sky>.03).astype(np.float32),np.ones((5,5),np.uint8))); f=np.dstack([fill(b[...,i].astype(np.float32),h) for i in range(3)]); f=cv2.GaussianBlur(f,(0,0),2.5); f=s.ridge(f,b) if 'ridge' in s.p else f; f=f if s.W==960 else cv2.resize(f,(s.W,s.H),interpolation=cv2.INTER_LINEAR); q=s.W/1920; g=s.grain(B); y=np.arange(s.H,dtype=np.float32)[:,None,None]/q; return B*(1-s._va)+np.clip(f+g*(s.p.get('grain',.85)*st(640,690,y)),0,1.1).astype(np.float32)*s._va
+        s.plates()
+        if 'hill' in s.p: return s.hill(B)
+        b=cv2.resize(B,(960,540),interpolation=cv2.INTER_AREA) if s.W!=960 else B; h=s._vs; f=np.dstack([fill(b[...,i].astype(np.float32),h) for i in range(3)]); f=cv2.GaussianBlur(f,(0,0),2.5); f=f if s.W==960 else cv2.resize(f,(s.W,s.H),interpolation=cv2.INTER_LINEAR); q=s.W/1920; g=s.grain(B); y=np.arange(s.H,dtype=np.float32)[:,None,None]/q; return B*(1-s._va)+np.clip(f+g*(s.p.get('grain',.85)*st(640,690,y)),0,1.1).astype(np.float32)*s._va
     def grain(s,B):
         """the fine texture of the ground for places that have none, from the first of a few shifts whose source has no interface in it"""
         q=s.W/1920; g=B-gb(B,16*q)
