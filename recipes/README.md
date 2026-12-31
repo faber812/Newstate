@@ -24,6 +24,27 @@
 
 Order that saves the most time: cut table and sound first, then one still per effect at half size, then the long 3D renders in the background, then all pieces, then `studio.qa` and the critic.
 
+## `tree_film/`: a New Year film of 77 s, 10 kills
+
+A dark fir tree lights up with the melody, one fight hangs in every glass ball. The camera flies into a ball, the fight comes alive on the whole screen, on the kill evening and snow run out from the enemy and a garland on the real wall writes the countdown. At the end the camera flies out again and the whole tree is full of kills. Copy the folder to `projects/<name>/`, replace `ny27` with that name, put fonts and a virtual environment with Blender (`bpy`) into `projects/<name>/lab/`, the nick into `NICK` (`words.py` has five bulb letters only: draw the ones you need).
+
+| What you see | Files | Notes |
+|---|---|---|
+| Film clock: which source frame stands where, kills on beats, speed only on the joins | `tl.py` `film.py` `mid.py` | everything else reads it |
+| Joins without effects: a turn of the recorded camera with an open shutter, a door into a door, a window, a hard cut | `smear.py` `pan.py` `joins.py` `cuts.py` | the shutter is real source frames averaged; the interface stays sharp. Viewers disliked flying petals and flashes |
+| Interface taken out of the recording, feed line and caption put back on top | `hud.py` `unhud.py` `tidy.py` `clean.py` `cap.py` `bar.py` `crit.py` | `bar.py` takes flat things of the game off again: a flashing banner, the dark line of another player over the creator's own |
+| Camera of every kill in metres, from a wall and a floor | `places.py` `track.py` `wallfix.py` `wall5.py` `lensfit.py` | four corners of a door or a window whose size is known are enough |
+| Evening, snow on the ground, northern lights, falling snow, garlands and numbers that light the real wall | `night.py` `fx.py` `kills.py` `lit.py` `depth.py` `sky.py` | 3 to 4 s a frame on one core |
+| The creator and the man who was hit stay free of snow | `own.py` `guard.py` `guard1.py` `guardmed.py` `man5.py` | outlines on key frames, blended between |
+| Fir tree with needles, snow, balls, garlands | `fir.py` `bake.py` `tree.py` `dev.py` `oidn.py` | Blender, light sets rendered apart, so the melody can play them later |
+| Flights into and out of the balls, glass with the fights inside, 2027 | `paths.py` `strokes.py` `num.py` `comp.py` `last.py` | keys rendered, RIFE between them. RIFE tears thin rows of bulbs apart where the camera is fast: `digits()` takes the number out, lets RIFE do the rest and lays the number back by its plane |
+| Closing words, the nick in coloured bulbs | `words.py` `strokes.py` | |
+| Song, shots, one jump of the song hidden on a bar | `songmap.py` `kicks.py` `sound.py` | |
+| Pieces of one beat and the finished file | `asm.py` | a correction costs one piece |
+| Checks: light that jumps, bulbs that vanish | `flick2.py` `flick.py` `flmap.py` `lamps.py` `fcheck.py` `smoothness.py` | run them on every lit scene before the film is put together; `fcheck.py` looks for single frames that stick out of the finished file, `smoothness.py` prints how far the picture moves per frame after a retime |
+
+What cost the most time: where the depth map drifts, bulbs hung on a wall vanish and snow gets a ragged edge. Give the renderer the measured wall with its windows (`holes`), the measured floor (`deck`), and beyond 5 m take the ground from the horizon and the colour, not from the depth (`white5` in `kills.py`).
+
 ## Ideas shown as pictures
 
 `ideas/` holds the scripts of single pictures that sell an idea before anything is filmed. They read the finished film and the baked island, take 5 s to 4 min each, and use the folder `projects/ideas03`.

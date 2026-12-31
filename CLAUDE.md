@@ -9,6 +9,7 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - Fights play whole. Only the blurred joins baked into the recording go; a scene cut down to a stub gets rejected. Every kill is seen from the first shot to the feed line and the caption, and both stay readable under any effect.
 - Best opening so far: the camera falls from the map in 3D right onto the creator driving, then the first fight starts.
 - Kill effects and transitions as in the best edits: the enemy alone in red in a white world, light running over the real surfaces, flowers and petals, one bullet shot in full 3D. Each is a scene of its own, built properly, never a stock overlay.
+- Viewers of the last film disliked its transitions (petals and flashes): a join comes from the game itself, a turn of the recorded camera, a door, a window or one hard cut on a hit. Nothing flies over the whole picture between two fights.
 - One big idea of scale made of real things: the map, the light, the camera. Nothing drawn on top that looks cheaper than the game: falling blocks were rejected.
 - Calm, bright, few effects. It should not look heavily edited.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.

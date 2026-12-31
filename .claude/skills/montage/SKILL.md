@@ -46,4 +46,22 @@ Traps already paid for:
 - Letters on frames made by RIFE come out doubled (nick, map names). Render those frames for real.
 - Red belongs to the man, not to the vehicle he sits in.
 - Look at every letter of a display font before using it in another alphabet: Unbounded has odd Cyrillic letters, Montserrat is clean.
+- Joins between fights come out of the game itself: the last turn of one recorded camera runs into the first turn of the next at three to four times the speed, a door leads into a door, a window into a window, or one hard cut sits on a hit of the song. Viewers called petals and white flashes between fights foreign to this game.
+- A fast piece needs an open shutter over the real frames (moved along the optical flow), with feed, caption and small map kept sharp. Skipped frames alone look like a stutter.
+- Light and snow laid over a recorded place need its camera, its depth in metres and its planes. Pin the depth to a wall and the floor you can measure, then everything hung on them stays in place.
+- Snow on the ground also lands on people in dark clothes. Cut the enemy out on every frame first: several prompts vote, then the median with the neighbours moved along the flow.
+- Everything far away has the same distance for a wave that runs over the land, so the sky flips in two frames. Give the sky its own delay, from the skyline up.
+- The red cloud of a hit keeps the game's own colours. Relit, it turns into flat paint.
+- A stretch at normal speed must be exactly 1.000 in the frame table. One key off by .001 turns the whole fight into in-between frames.
+- Read a recording with one running reader. A new seek for every frame cost a third of the render time.
+- Blender takes 3 GB and one 1080p RIFE process 1.6 GB: three of them next to a render is the limit on 16 GB, tests included.
+- Tempo of a slowed song: fit a comb of beats to the onsets over the whole length, then check that every kill lies on it. Two seconds of ear-less guessing were off by a beat.
 - A script named like a standard module (`queue.py`) gets imported by every other script in its folder and runs. Check names against `sys.stdlib_module_names`.
+- The game lets a kill caption blink white while it comes up. A dark strip behind the letters must follow time, not the brightness of each frame, or it blinks with it.
+- A scope is three things: the tube, its shadow and the picture in it. Light and snow go on the picture only; measure its edge on every frame.
+- After the kill the picture slows down while the recorded burst runs on. Put the rest of the burst 12 dB under and let the deciding shot sit on the kill frame.
+- Before the critic sees the film, look for single frames that differ from both neighbours (`recipes/tree_film/fcheck.py`). It found four faults that contact sheets had missed.
+- Slow motion after a kill hides the caption: it takes 30 recorded frames to come up. Run the slow piece twice as fast until the caption is complete, then let the picture almost stand still, so caption and feed line can be read for a second.
+- When two captions lie over each other in the recording, take the creator's own one from the moment it stands alone and remove the other one with its dark strip.
+- The game's banners flash in flat colours for two frames each; in slow motion they become a coloured block. Measure the colour from one frame to the next where nothing else changes and subtract it.
+- An outline carried along the motion stays on the ground when the enemy falls. Look at it on the last frame of the scene, not only at the kill.
