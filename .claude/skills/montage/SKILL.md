@@ -59,9 +59,17 @@ Traps already paid for:
 - A script named like a standard module (`queue.py`) gets imported by every other script in its folder and runs. Check names against `sys.stdlib_module_names`.
 - The game lets a kill caption blink white while it comes up. A dark strip behind the letters must follow time, not the brightness of each frame, or it blinks with it.
 - A scope is three things: the tube, its shadow and the picture in it. Light and snow go on the picture only; measure its edge on every frame.
-- After the kill the picture slows down while the recorded burst runs on. Put the rest of the burst 12 dB under and let the deciding shot sit on the kill frame.
+- Do not slow the picture down after a kill: the creator called it lag, and a burst that runs on or breaks off sounds broken. Keep the recorded speed and move the in-point until the kill falls on the beat; one or two percent of stretch between two kills is invisible.
 - Before the critic sees the film, look for single frames that differ from both neighbours (`recipes/tree_film/fcheck.py`). It found four faults that contact sheets had missed.
-- Slow motion after a kill hides the caption: it takes 30 recorded frames to come up. Run the slow piece twice as fast until the caption is complete, then let the picture almost stand still, so caption and feed line can be read for a second.
+- The caption takes 30 recorded frames to come up. Leave the shot running for a second after the kill, so that caption and feed line can be read.
 - When two captions lie over each other in the recording, take the creator's own one from the moment it stands alone and remove the other one with its dark strip.
 - The game's banners flash in flat colours for two frames each; in slow motion they become a coloured block. Measure the colour from one frame to the next where nothing else changes and subtract it.
 - An outline carried along the motion stays on the ground when the enemy falls. Look at it on the last frame of the scene, not only at the kill.
+- `ffmpeg` inside a `while read` loop eats the list of jobs: give it `< /dev/null`.
+- Frost or any other recolouring by hue also hits the signs of the game (the orange sprint sign turned white). Keep those places out, and switch a look on at a cut, never inside a shot.
+- Measure the song against the loudest ten seconds of the shots (0.4 s windows, sub-bass left out), not by the average of the whole film.
+- The pieces of two films fill the disk. Delete the intermediates of a rejected version before the next one is rendered.
+- The kill caption has pale yellow letters: a look that works by hue takes them for grass or frost, and an open shutter smears them in fast turns. Cut the letters out of both (`caption()` in `recipes/sunset_film/at.py`).
+- A look for indoors may start only when no yard, tree or sky is left in the picture. Go through every scene for green spots at the end (count green pixels per frame).
+- The AAC encoder of ffmpeg adds up to 4 dB to single peaks. Encode with `-aac_pns 0 -aac_is 0`, measure the encoded file, not the mix.
+- The check wants the loudest hit within 45 ms of the kill. In a burst, lend the kill the crack of the neighbouring shot and take that one down by 5 dB.

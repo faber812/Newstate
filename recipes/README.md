@@ -26,6 +26,8 @@ Order that saves the most time: cut table and sound first, then one still per ef
 
 ## `tree_film/`: a New Year film of 77 s, 10 kills
 
+The creator rejected this film: cheap and laggy. Take tools from it (turning joins, cameras of the kills, sky, words), not the idea, the slow motion after the kills or the relit walls.
+
 A dark fir tree lights up with the melody, one fight hangs in every glass ball. The camera flies into a ball, the fight comes alive on the whole screen, on the kill evening and snow run out from the enemy and a garland on the real wall writes the countdown. At the end the camera flies out again and the whole tree is full of kills. Copy the folder to `projects/<name>/`, replace `ny27` with that name, put fonts and a virtual environment with Blender (`bpy`) into `projects/<name>/lab/`, the nick into `NICK` (`words.py` has five bulb letters only: draw the ones you need).
 
 | What you see | Files | Notes |
@@ -54,3 +56,22 @@ What cost the most time: where the depth map drifts, bulbs hung on a wall vanish
 | A white gallery under a glass roof, every kill an oil painting in a gold frame | `oil.py` (brush strokes along the shapes, with relief), `plates.py` (frames without interface), `hall.py` (Blender) |
 | The bullet's golden trail writes the nick over the whole island | `sign.py`, a one-line script font, the nick from `NICK` |
 | New Year: salvos over the island at night, the last one writes the year | `salute.py` |
+
+## `sunset_film/`: an atmospheric film of 64 s, 10 kills
+
+The last sunset of the year: the recording stays as it is, interface included, at its own speed. Only light and colour change. With every kill a wave of light runs over the real surfaces from the enemy and it is one step later in the evening: gold, pink, violet, blue, moonlit night, then a warm dawn. Grass and leaves turn to hoarfrost by their own hue, the grey sky becomes an evening sky with a sun that stands still while the camera turns, the shutter is open on the camera's own turns. Words are solid 3D letters that stand in the place: in the yard during the parachute jump and on a hill of the real island at the end.
+
+Copy the folder to `projects/<name>/at/`, replace `ny27` with that name, put the folder with fonts and baked maps into `LAB`, the nick into `NICK`.
+
+| What you see | Files | Notes |
+|---|---|---|
+| Cut | `clock.py` | film frame -> source frame; kills on beats by the in-point, two stretches 1.3 % longer |
+| Look | `at.py` (`paint`, `rime`, `skyof`, `far`) | palette per step of the evening, wave by depth maps, frost by hue, sky found by brightness and hue; scene table `SC` says where a sky exists at all |
+| Shutter | `at.py` (`plate`, `shutter`) | average along optical flow; standing things (interface, captions) neither smear nor are smeared over |
+| Camera of the jump | `pose.py`, `place.py`, `tri.py`, `pnp.py` | two straight directions of a building give pitch and heading, then points on the ground, then roofs |
+| Letters in the yard | `letters.py`, `sign.py`, `canopy.py`, `huda.py` | extruded font outlines with snow on the edges, hidden by the parachute and by the buttons |
+| Winter island and sunrise | `hill.py`, `dawn.py`, `sky.py` | needs the maps from `setup.sh erangel` and `studio.world bake` |
+| Sound | `sound2.py` | game sound runs without a break on the film's clock, song 1.5 dB above the loudest shots, a crack of the burst on every kill |
+| Checks | `glit.py`, `jump.py`, `sync.py`, `full.py`, `pv.py`, `srcs.py` | odd and repeated frames, light jumps that the recording does not have, shots against muzzle flashes |
+
+Render in pieces of one beat (40 frames at 90 BPM), four workers take about 15 minutes for the whole film.

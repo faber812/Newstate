@@ -5,13 +5,15 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 
 ## What the creator always wants
 - The whole game frame, stretched to 1920x1080. Never crop the sides, never zoom the gameplay.
-- Song from the very first frame, from the word they name, not trimmed after it. Sound is the song and the game only: voice chat and old music come out of the recording, shots stay.
+- Song from the very first frame, from the word they name, not trimmed after it. No word named: start one bar before the main part, never on a quiet intro. The song stands slightly above the shots, but the whole is not loud (about -14 LUFS). Sound is the song and the game only: voice chat and old music come out of the recording, shots stay and never stop or stutter.
+- Fights run at the speed of the recording. Slow motion after a kill was called lag.
 - Fights play whole. Only the blurred joins baked into the recording go; a scene cut down to a stub gets rejected. Every kill is seen from the first shot to the feed line and the caption, and both stay readable under any effect.
 - Best opening so far: the camera falls from the map in 3D right onto the creator driving, then the first fight starts.
 - Kill effects and transitions as in the best edits: the enemy alone in red in a white world, light running over the real surfaces, flowers and petals, one bullet shot in full 3D. Each is a scene of its own, built properly, never a stock overlay.
 - Viewers of the last film disliked its transitions (petals and flashes): a join comes from the game itself, a turn of the recorded camera, a door, a window or one hard cut on a hit. Nothing flies over the whole picture between two fights.
 - One big idea of scale made of real things: the map, the light, the camera. Nothing drawn on top that looks cheaper than the game: falling blocks were rejected.
 - Calm, bright, few effects. It should not look heavily edited.
+- Atmosphere comes from the recording itself: light, colour of the hour, open shutter on the camera's own turns. The New Year film with a 3D fir tree (`recipes/tree_film`) was rejected as cheap and laggy: relit walls, painted snow, buttons taken out, slow motion, shots cut off, a song that was too loud.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
 - The 70 s film in `recipes/kill_film` was approved and posted: that is the level, each next film needs a new main idea. Ideas are shown as finished pictures, not as text.
 - 10-15 s for a trial. The last picture thanks the viewers and asks for a follow, in English: THANKS FOR WATCHING, the nick, FOLLOW FOR MORE. The creator asked for this instead of WHERE NEXT?.
