@@ -18,6 +18,7 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
 - The 70 s film in `recipes/kill_film` was approved and posted: that is the level, each next film needs a new main idea. Ideas are shown as finished pictures, not as text.
 - 10-15 s for a trial. The last picture thanks the viewers and asks for a follow, in English: THANKS FOR WATCHING, the nick, FOLLOW FOR MORE. The creator asked for this instead of WHERE NEXT?.
+- TikTok took the song out of the sunset film because it sat inside the file, and it squeezed the picture hard. So two files go out: the film with the song, and the same picture under 60 s with the game's sound only. Say from which second the song starts and on which picture its bass lands, so the creator can add it from TikTok's own library.
 - On the island map School reads 67 and Pochinki reads 69. They are names like the others: same size and colour, no joke or question built on them.
 - Fights can be joined by island flights through clouds, shown places gold, the rest white. No question on the map unless the creator asks for one.
 

@@ -56,6 +56,9 @@ Traps already paid for:
 - Read a recording with one running reader. A new seek for every frame cost a third of the render time.
 - Blender takes 3 GB and one 1080p RIFE process 1.6 GB: three of them next to a render is the limit on 16 GB, tests included.
 - Tempo of a slowed song: fit a comb of beats to the onsets over the whole length, then check that every kill lies on it. Two seconds of ear-less guessing were off by a beat.
+- A well-known song inside the file gets muted by TikTok. The library often has only a minute of a song, so the version for the app stays under 60 s and carries the game's sound alone; `recipes/sunset_film/short.py` makes it from the finished pieces without a new render.
+- Denoising or softening the picture before the upload does not help against TikTok's squeeze: four kinds of filter, squeezed to 720p at 2.5 Mbit/s, came out no better than the untouched film (measured, and one of them looked at). What is left is the high-quality switch on the posting page, or an upload from a computer.
+- Seconds come out of a film without a seam where the camera turns twice over the same place: cut from one turn to the other in their fastest frames, same direction, same things in the same spot. Take whole beats in all, so the later kills stay on the song.
 - A script named like a standard module (`queue.py`) gets imported by every other script in its folder and runs. Check names against `sys.stdlib_module_names`.
 - The game lets a kill caption blink white while it comes up. A dark strip behind the letters must follow time, not the brightness of each frame, or it blinks with it.
 - A scope is three things: the tube, its shadow and the picture in it. Light and snow go on the picture only; measure its edge on every frame.

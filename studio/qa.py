@@ -3,7 +3,8 @@
   python -m studio.qa final.mp4 [--still 12.1-13.0 ...] [--kills 4.10,6.52] [--sheet qa.jpg]
 Finds dark or black stretches, frozen picture, one-frame glitches, drops, clipping, silence, late kills.
 --kills are the seconds when the deciding shot lands (the feed line comes about 0.1 s later), --still marks intentional
-freezes. A clean report is not taste: look at the sheet and run the critic as well.
+freezes. --nosong is for a version whose song is added in the app: loudness, first music and silence are not judged there.
+A clean report is not taste: look at the sheet and run the critic as well.
 """
 import argparse, subprocess, sys
 import cv2, numpy as np, librosa, pyloudnorm
@@ -15,7 +16,7 @@ def runs(m, k):
     d = np.diff(np.r_[0, m.astype(int), 0]); return [(a, b) for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a >= k]
 
 
-def check(p, still=(), kills=(), sheet=None):
+def check(p, still=(), kills=(), sheet=None, song=True):
     bad, note = [], []; i = probe(p); fps = i['fps']; dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', p, '-f', 'null', '-'], stderr=subprocess.PIPE, text=True)
     if (i['w'], i['h']) not in ((1920, 1080), (1080, 1920)): bad.append(f"size {i['w']}x{i['h']}")
     if abs(fps - 60) > .01: note.append(f'{fps:.2f} fps')
@@ -36,9 +37,9 @@ def check(p, still=(), kills=(), sheet=None):
     else:
         sr = 48000; y = sound(p, sr); L = pyloudnorm.Meter(sr).integrated_loudness(y.T); pk = 20 * np.log10(np.abs(resample_poly(y, 4, 1, axis=1)).max() + 1e-9); e = np.sqrt(np.convolve((y ** 2).mean(0), np.ones(2400) / 2400, 'same'))
         if pk > -.3: bad.append(f'clipping, true peak {pk:.1f} dB')
-        if not -15 <= L <= -8: bad.append(f'loudness {L:.1f} LUFS')
-        if e[2400:9600].max() < .01: bad.append('no music in the first 0.2 s')
-        for a, b in runs(e < .003, int(.25 * sr)):
+        if song and not -15 <= L <= -8: bad.append(f'loudness {L:.1f} LUFS')
+        if song and e[2400:9600].max() < .01: bad.append('no music in the first 0.2 s')
+        for a, b in runs(e < .003, int(.25 * sr)) if song else ():
             if b < len(e) - .3 * sr: bad.append(f'silence {a / sr:.2f}-{b / sr:.2f}s')
         if abs(y.shape[1] / sr - n / fps) > .06: bad.append(f'sound {y.shape[1] / sr:.2f}s, picture {n / fps:.2f}s')
         note.append(f'{L:.1f} LUFS, true peak {pk:.1f} dB')
@@ -59,5 +60,5 @@ def check(p, still=(), kills=(), sheet=None):
 
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('file'); a.add_argument('--still', nargs='*', default=[]); a.add_argument('--kills', default=''); a.add_argument('--sheet'); o = a.parse_args()
-    b, n = check(o.file, [tuple(map(float, s.split('-'))) for s in o.still], [float(x) for x in o.kills.split(',') if x], o.sheet); print('\n'.join(['  ' + x for x in n] + ['FAIL ' + x for x in b] + ([] if b else ['PASS']))); sys.exit(bool(b))
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('file'); a.add_argument('--still', nargs='*', default=[]); a.add_argument('--kills', default=''); a.add_argument('--sheet'); a.add_argument('--nosong', action='store_true'); o = a.parse_args()
+    b, n = check(o.file, [tuple(map(float, s.split('-'))) for s in o.still], [float(x) for x in o.kills.split(',') if x], o.sheet, not o.nosong); print('\n'.join(['  ' + x for x in n] + ['FAIL ' + x for x in b] + ([] if b else ['PASS']))); sys.exit(bool(b))
