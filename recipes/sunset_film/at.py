@@ -83,7 +83,7 @@ def feed(get,F):
     A=np.zeros((H,W),np.float32); L=np.zeros((H,W),np.float32); A[y0:y1,x0:x1]=cv2.GaussianBlur(P.astype(np.float32),(0,0),2.5); L[y0:y1,x0:x1]=cv2.GaussianBlur(cv2.dilate(m&P,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.8); return A,L
 def plate(get,F,q,n):
     """light picture for source position q with an open shutter"""
-    k=int(round(q)); sh=q-k; lo,hi=[(a,b) for a,b,s,r,m in SEG if a<=F<b][0]; k0=[int(s) for a,b,s,r,m in SEG if a<=F<b][0]; im=get(k); a=k>0 and k not in FIRST; b=k+1<4162 and k+1 not in FIRST
+    k=int(round(q)); sh=q-k; lo,hi=[(a,b) for a,b,s,r,m in SEG if a<=F<b][0]; k0=[int(s) for a,b,s,r,m in SEG if a<=F<b][0]; im=calm(get,k); a=k>0 and k not in FIRST; b=k+1<4162 and k+1 not in FIRST
     f1=get.flow(k) if b else None; f0=get.flow(k-1) if a else None; V=(f0+f1)*.5 if f0 is not None and f1 is not None else f1 if f1 is not None else f0
     m=np.hypot(V[...,0],V[...,1]); big=cv2.blur(m,(61,61)); d=np.zeros((540,960),np.float32); g=get.grey(k)
     for j in (k-1,k+1):
@@ -97,6 +97,13 @@ def plate(get,F,q,n):
         if c<=F<c+6: e=(1-(F-c)/6.)**2; ex,ey=dx*e,dy*e
     out=np.empty((H,W,3),np.float32); shutter(im,V,S,sh,.56*(0. if 217.5<q<221.6 else .22 if 199.5<q<=217.5 else 1.),LUT,out,ex,ey); return im,out      # the parachute's painted face stays sharp while the camera flies through it
 WHIP={1520:(-120.,10.)}
+def calm(get,k):
+    """the game's banner flashes white for two frames after the last kill; under the glow it would be a bar of light"""
+    im=get(k)
+    if k not in (4042,4043): return im
+    m=np.zeros((H,W),np.float32); m[748:878,690:1340]=1; m=cv2.GaussianBlur(m,(0,0),5.)[...,None]; z=get(4041).astype(np.float32)
+    if k==4043: z=(z+get(4044).astype(np.float32))*.5
+    return np.clip(im*(1-m)+z*m+.5,0,255).astype(np.uint8)
 # ---------------------------------------------------------------- colour
 @njit(cache=True,fastmath=True)
 def _s(x,a,b): t=(x-a)/(b-a); t=0. if t<0 else 1. if t>1 else t; return t*t*(3-2*t)
