@@ -84,3 +84,5 @@ Traps already paid for:
 - Before sending, compare the mean light of every scene with the converted recording (`studio.hdr.vf`). A scene darker than the recording gets called dark, however good the mood is.
 - Tint without losing light: divide the tint by its own luminance. Lift dark rooms by the large light only (guided filter), keep the texture on top, or the picture goes milky.
 - Frost over whole meadows turns the picture grey, and every patch the mask misses looks like spilled paint. Let it sit on the lit blades only, and look at such an effect at full size, never on a small sheet.
+- A look pushes the game's own banners too: a red one under a blue night turns hot pink. Look at the interface round every kill at full size and take such a band back to its own colour.
+- An effect that lives only in one part of a scene (beams from a window) must fade in and out. `recipes/sunset_film/jump.py` finds every place where the light jumps and the recording does not.
