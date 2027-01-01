@@ -13,7 +13,8 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - Viewers of the last film disliked its transitions (petals and flashes): a join comes from the game itself, a turn of the recorded camera, a door, a window or one hard cut on a hit. Nothing flies over the whole picture between two fights.
 - One big idea of scale made of real things: the map, the light, the camera. Nothing drawn on top that looks cheaper than the game: falling blocks were rejected.
 - Calm, bright, few effects. It should not look heavily edited.
-- Atmosphere comes from the recording itself: light, colour of the hour, open shutter on the camera's own turns. The New Year film with a 3D fir tree (`recipes/tree_film`) was rejected as cheap and laggy: relit walls, painted snow, buttons taken out, slow motion, shots cut off, a song that was too loud.
+- Bright and clear comes first: the sunset film was called dark and hard to see. Every fight at least as light as the recording, no haze, no grain, no blur on the camera's turns except right at a join. Colour of the hour is a tint that takes no light away.
+- Atmosphere comes from the recording itself: light, colour of the hour, the camera's own turns. The New Year film with a 3D fir tree (`recipes/tree_film`) was rejected as cheap and laggy: relit walls, painted snow, buttons taken out, slow motion, shots cut off, a song that was too loud.
 - Text in English, a few words. The only nick is the creator's own, in colour. No collabs, nothing childish, no filler.
 - The 70 s film in `recipes/kill_film` was approved and posted: that is the level, each next film needs a new main idea. Ideas are shown as finished pictures, not as text.
 - 10-15 s for a trial. The last picture thanks the viewers and asks for a follow, in English: THANKS FOR WATCHING, the nick, FOLLOW FOR MORE. The creator asked for this instead of WHERE NEXT?.
@@ -23,6 +24,7 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 ## Rules for this repository
 - It is public. Never commit footage, songs, game maps, Drive links, nicks or anything personal. `projects/*` is ignored except the template.
 - Run tools from the repository root with `~/.studio/venv/bin/python -m studio.<tool>`; each prints its help with `-h`.
+- Phone recordings are HDR. Read as stored they come out grey and dim: `studio.video.frames` converts them, any ffmpeg call of your own needs the filter from `studio.hdr.vf(path)` first.
 - Count shots in frames, not seconds. Song beats come from `studio.beats`, never by eye.
 - Nobody here can hear. Check sound by measurement and tell the user it needs their ear.
 - Nothing goes to the user until `studio.qa` passes and the critic has seen it.

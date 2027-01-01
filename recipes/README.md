@@ -59,7 +59,9 @@ What cost the most time: where the depth map drifts, bulbs hung on a wall vanish
 
 ## `sunset_film/`: an atmospheric film of 64 s, 10 kills
 
-The last sunset of the year: the recording stays as it is, interface included, at its own speed. Only light and colour change. With every kill a wave of light runs over the real surfaces from the enemy and it is one step later in the evening: gold, pink, violet, blue, moonlit night, then a warm dawn. Grass and leaves turn to hoarfrost by their own hue, the grey sky becomes an evening sky with a sun that stands still while the camera turns, the shutter is open on the camera's own turns. Words are solid 3D letters that stand in the place: in the yard during the parachute jump and on a hill of the real island at the end.
+The last sunset of the year: the recording stays as it is, interface included, at its own speed. Only light and colour change. With every kill a wave of light runs over the real surfaces from the enemy and it is one step later in the evening: gold, pink, violet, blue, moonlit night, then a warm dawn. A little hoarfrost lies on the lit blades of grass and leaves, found by their own hue (a whole grey meadow looked flat and cheap), the grey sky becomes an evening sky with a sun that stands still while the camera turns, the shutter is open on the camera's own turns. Words are solid 3D letters that stand in the place: in the yard during the parachute jump and on a hill of the real island at the end.
+
+The first version was called dark and hard to see: the phone recording is HDR and had been read as plain video, tints took light away, haze, a long shutter, a vignette and falling snow lay on top. What is here is the second look: as light as the recording or lighter, short shutter, sharp, colours of the evening kept.
 
 Copy the folder to `projects/<name>/at/`, replace `ny27` with that name, put the folder with fonts and baked maps into `LAB`, the nick into `NICK`.
 
@@ -67,13 +69,14 @@ Copy the folder to `projects/<name>/at/`, replace `ny27` with that name, put the
 |---|---|---|
 | Cut | `clock.py` | film frame -> source frame; kills on beats by the in-point, two stretches 1.3 % longer |
 | Look | `at.py` (`paint`, `rime`, `skyof`, `far`) | palette per step of the evening, wave by depth maps, frost by hue and a little more of it with every kill (`RIME`), sky found by brightness and hue and grown over lens reflections; scene table `SC` says where a sky exists at all |
+| Bright and clear in any light | `bright.py`, `punch.py`, `OPEN` in `at.py` | HDR recording turned into a normal picture, tints divided by their own luminance, dark places lifted by the large light only (guided filter) with the texture kept on top, sharpening that leaves the interface alone; `punch.py` measures the black point against the recording and writes the curves that `asm2.py` lays over the whole film |
 | Light that runs from the enemy without trembling | `steady.py`, `far` in `at.py` | every depth map has its own scale: neighbouring maps are compared after the camera's shift, three are averaged. The front lights a surface in three frames and fades behind it over fifteen; a narrow front blinks on walls close to the camera |
 | Kill feed and captions on any ground | `feed`, `caption` in `at.py`, `cap7.py`, `cap10.py` | the dark plate of a feed line is darkened further instead of being frosted; a caption covered by another player's is put together again from its own later letters |
 | Camera of the turns, sun and clouds in place | `skytrk.py`, `compass.py`, `camfix.py` | the game's own compass strip corrects the drift of the tracked camera |
 | Shutter | `at.py` (`plate`, `shutter`) | average along optical flow; standing things (interface, captions) neither smear nor are smeared over |
 | Camera of the jump | `pose.py`, `place.py`, `tri.py`, `pnp.py` | two straight directions of a building give pitch and heading, then points on the ground, then roofs |
 | Letters in the yard | `letters.py`, `sign.py`, `canopy.py`, `huda.py` | extruded font outlines with snow on the edges, hidden by the parachute and by the buttons |
-| Winter island and sunrise | `hill.py`, `dawn.py`, `sky.py`, `thanks.py` | needs the maps from `setup.sh erangel` and `studio.world bake`; `thanks.py` moves the last words in finished pieces |
+| Winter island and sunrise | `hill.py`, `dawn.py`, `sky.py`, `thanks.py` | needs the maps from `setup.sh erangel` and `studio.world bake`; `thanks.py` moves the last words in finished pieces; `morning.py` gives finished pieces more light without a new render (tone curve turned round, snow in one calm colour, letters kept red) |
 | Sound | `sound2.py`, `ammo.py` | game sound runs without a break on the film's clock, song 1.5 dB above the shots. `ammo.py` compares shots with the ammo counter: this recorder is 40 ms late all the time, one shift cures it. No shot is moved or doubled, the one nearest to the kill gets a little louder |
 | Checks | `glit.py`, `jump.py`, `sync.py`, `full.py`, `pv.py`, `srcs.py` | odd and repeated frames, light jumps that the recording does not have, shots against muzzle flashes |
 

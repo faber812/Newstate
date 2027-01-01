@@ -1,22 +1,23 @@
 """The film frame by frame. python at.py still out.jpg cols w F F F ... | python at.py piece F0 F1 (writes pc/F0.mkv)"""
-import sys,os,math; sys.path[:0]=['projects/ny27/at']; from base import *; from clock import *; from cap7 import fix as one_caption; from numba import njit
+import sys,os,math; sys.path[:0]=['projects/ny27/at']; from base import *; from clock import *; from cap7 import fix as one_caption; from numba import njit; import bright
 T_='projects/ny27/at/t/'; FX,FY=990.,1210.; TRK=np.load(T_+'trk.npy'); HUD=np.load('projects/ny27/tmp/hud.npz')['T'].astype(np.float32); HUD=cv2.resize(1-HUD,(W,H)); HUDM=cv2.GaussianBlur(ss(HUD,.10,.34).astype(np.float32),(0,0),1.); PANO=np.load(T_+'sky.npy')
 # ---------------------------------------------------------------- light of the evening
 TM=dict(#    shadows           lights          sky above       horizon         cloud light     cloud shade     sun             glow          expo contr bloom snow
- gold =((.62,.68,1.16),(1.24,1.00,.76),(.34,.48,.95),(1.50,.86,.46),(1.65,.92,.52),(.62,.46,.62),(3.4,2.0,.95),(1.,.72,.46),1.10,1.14,.34,(1.15,1.0,.86)),
- pink =((.58,.56,1.26),(1.22,.88,.96),(.34,.35,.92),(1.50,.72,.64),(1.65,.66,.64),(.52,.36,.66),(3.4,1.4,.95),(1.,.60,.70),1.10,1.22,.31,(1.15,.95,1.0)),
- viol =((.46,.48,1.26),(1.10,.88,1.20),(.17,.19,.70),(1.22,.52,.82),(1.35,.50,.82),(.34,.26,.62),(2.6,.9,1.1),(.86,.56,1.),1.14,1.13,.38,(1.05,.95,1.15)),
- blue =((.34,.48,1.20),(.90,1.00,1.28),(.05,.10,.42),(.46,.50,1.10),(.62,.55,1.05),(.14,.18,.45),(.7,.5,1.1),(.55,.72,1.),1.16,1.10,.42,(.92,1.0,1.18)),
- night=((.27,.40,1.06),(.80,.94,1.26),(.02,.04,.19),(.18,.30,.80),(.24,.36,.76),(.06,.09,.27),(0.,0.,0.),(.50,.70,1.),1.14,1.08,.44,(.86,.98,1.2)),
- dawn =((1.12,.80,.72),(1.46,1.06,.60),(.36,.55,1.00),(1.65,1.02,.56),(1.75,1.08,.66),(.66,.52,.66),(3.8,2.4,1.2),(1.,.74,.44),1.75,1.02,.62,(1.2,1.05,.9)))
+ gold =((.78,.88,1.24),(1.27,.97,.72),(.28,.50,1.02),(1.35,.88,.50),(1.40,.90,.56),(.66,.52,.62),(3.4,2.2,1.1),(1.,.80,.56),1.08,1.,.20,(1.15,1.05,.95)),
+ pink =((.82,.78,1.24),(1.22,.93,.98),(.34,.42,1.02),(1.38,.74,.66),(1.42,.72,.70),(.62,.46,.68),(3.4,1.6,1.1),(1.,.70,.74),1.04,1.,.20,(1.15,1.0,1.05)),
+ viol =((.72,.74,1.28),(1.12,.92,1.18),(.26,.30,.94),(1.22,.60,.88),(1.30,.58,.90),(.48,.38,.72),(3.0,1.2,1.2),(.90,.68,1.),1.02,1.,.20,(1.05,1.0,1.12)),
+ blue =((.50,.78,1.34),(.82,.98,1.28),(.14,.28,.80),(.74,.80,1.26),(.90,.84,1.22),(.34,.40,.74),(1.0,.8,1.2),(.70,.82,1.),1.04,1.,.20,(1.0,1.05,1.15)),
+ night=((.42,.72,1.36),(.72,.95,1.36),(.07,.15,.52),(.42,.56,1.12),(.56,.68,1.12),(.18,.25,.56),(0.,0.,0.),(.64,.80,1.),1.07,1.,.20,(.95,1.02,1.18)),
+ dawn =((1.04,.94,.88),(1.34,1.03,.66),(.36,.55,1.00),(1.50,1.02,.58),(1.60,1.08,.68),(.72,.58,.68),(3.6,2.4,1.3),(1.,.78,.48),1.44,1.,.34,(1.2,1.1,1.0)))
+for _k,_v in TM.items(): TM[_k]=tuple(tuple(np.float32(_v[i])/float(np.float32(_v[i])@LUM)) for i in (0,1))+_v[2:]      # a tint never takes light away
 def pal(d):
     """weights {time: part} -> one row of numbers"""
     s=sum(d.values()); q=sum(np.concatenate([np.atleast_1d(np.float32(x)) for x in TM[n]])*(v/s) for n,v in d.items()).astype(np.float32); return np.concatenate([q,np.zeros(34-len(q),np.float32)])
 #  from this film frame on (the change starts at the kill and runs outwards from the enemy)
 STEP=[(0,dict(gold=1))]+[(KILL[k],d) for k,d in dict(k1=dict(gold=.62,pink=.38),k2=dict(pink=1.),k3=dict(pink=.35,viol=.65),k4=dict(viol=1),k5=dict(viol=.55,blue=.45),k6=dict(viol=.18,blue=.82),k7=dict(blue=1),k8=dict(blue=.5,night=.5),k9=dict(night=1),k10=dict(dawn=1)).items()]
 # scene: horizon (source frame, y), sun (source frame, x, y) or None, frost, snow in the air, farthest flake, sky on/off, indoor shafts
-SC=dict(A=dict(hor=378,sun=((0,378,1235,120),(412,700,430,300)),sky=(222,824),snow=0.,far=26.),C=dict(hor=1190,sun=None,sky=(860,1256),snow=.50,far=7.),D=dict(hor=1535,sun=((0,1535,905,335),),sky=(1303,1660),snow=.62,far=16.),
- E=dict(hor=1905,sun=((0,2020,1180,335),),sky=(1714,2045),snow=.72,far=26.),F=dict(hor=2300,sun=None,sky=None,snow=0.,far=9.,shaft=(.42,.90)),G=dict(hor=3300,sun=None,sky=None,snow=.6,far=7.,shaft=(.45,.88)),H=dict(hor=3528,sun=None,sky=(3526,3712),snow=.6,far=8.,shaft=(-.40,.90)))
+SC=dict(A=dict(hor=378,sun=((0,378,1235,120),(412,700,430,300)),sky=(222,824),snow=0.,far=26.),C=dict(hor=1190,sun=None,sky=(860,1256),snow=.50,far=7.),D=dict(hor=1535,sun=((0,1535,905,335),),sky=(1303,1660),snow=.60,far=9.),
+ E=dict(hor=1905,sun=((0,2020,1180,335),),sky=(1714,2045),snow=.62,far=10.),F=dict(hor=2300,sun=None,sky=None,snow=0.,far=9.,shaft=(.42,.90)),G=dict(hor=3300,sun=None,sky=None,snow=.6,far=7.,shaft=(.45,.88)),H=dict(hor=3528,sun=None,sky=(3526,3712),snow=.6,far=8.,shaft=(-.40,.90)))
 # height of the horizon in the picture, read by eye at these source frames; between them the skyline's own motion counts
 HZ=dict(A={58:-900,230:-420,300:201,340:329,378:250,410:-5,440:243,466:228,482:232,500:228,516:210,524:-25,560:-200,640:-200,656:-30,664:45,672:215,684:262,700:342,730:322,760:85,794:75,814:100,823:105},
  C={875:60,1010:150,1190:330,1250:60,1300:60},D={1303:255,1318:262,1340:268,1360:268,1390:300,1410:300,1430:320,1460:460,1490:458,1535:372,1560:300,1590:-60,1630:30,1641:40},
@@ -34,12 +35,12 @@ def sunat(n,q):
     s=[x for x in s if q>=x[0]][-1]; a,t=view(n,s[1]); return a+math.atan((s[2]-960)/FX),t+math.atan((540-s[3])/FY)
 # ---------------------------------------------------------------- source frames, the living blur
 class Get:
-    def __init__(s): s.c={}; s.g={}; s.f={}
+    def __init__(s,n=6): s.c={}; s.g={}; s.f={}; s.n=n      # n pictures are read in one go
     def __call__(s,k):
         if k not in s.c:
             a=max(k-2,0)
-            for i,f in enumerate(rd(a,min(a+12,4162))): s.c[a+i]=one_caption(f,a+i).copy()
-            for j in [j for j in s.c if j<k-4 or j>k+14]: s.c.pop(j)
+            for i,f in enumerate(rd(a,min(a+s.n,4162))): s.c[a+i]=one_caption(f,a+i).copy()
+            for j in [j for j in s.c if j<k-4 or j>k+s.n+2]: s.c.pop(j)
         return s.c[k]
     def grey(s,k):
         if k not in s.g: s.g[k]=cv2.resize(cv2.cvtColor(s(k),cv2.COLOR_RGB2GRAY),(960,540),interpolation=cv2.INTER_AREA); [s.g.pop(j) for j in list(s.g) if abs(j-k)>5]
@@ -71,6 +72,13 @@ def caption(get,F):
     if not K: return None
     w=CAPW[K[-1]]+8; y0,y1=CAPY.get(K[-1],(682,722)); x0,x1=960-w,960+w; k=int(round(src(F)[0])); g=np.minimum.reduce([get(j)[y0:y1,x0:x1].min(-1) for j in (max(k-1,0),k,min(k+1,4161))]).astype(np.uint8)
     t=cv2.subtract(g,cv2.morphologyEx(g,cv2.MORPH_OPEN,np.ones((11,11),np.uint8))); m=((t>34)&(g>104)).astype(np.uint8); m=cv2.dilate(m,EL(9)).astype(np.float32); M=np.zeros((H,W),np.float32); M[y0:y1,x0:x1]=m; M[y0-8:y1+8,x0-8:x1+8]=cv2.GaussianBlur(M[y0-8:y1+8,x0-8:x1+8],(0,0),1.6); return M
+def strip(F):
+    """where the dark strip of the kill's caption lies (it opens in the first frames after the kill and is gone after 112)"""
+    M=np.zeros((H,W),np.float32)
+    for k,v in KILL.items():
+        t=F-v+(32 if k=='k7' else 0)
+        if k in CAPW and src(v)[1]==src(F)[1] and 0<=F-v+(32 if k=='k7' else 0) and F-v<114 and k!='k10': w=min((CAPW[k]+42)*min(t/8.,1.),700); M[665:736,int(960-w):int(960+w)]=max(float(M[700,960]),float(ss(t,1,8)*(1-ss(F-v,108,113))))
+    return cv2.GaussianBlur(M,(0,0),2.) if M.any() else M
 FIRST=(58,825,1303,1663,2045,3525)       # first frame of every take of the recording
 def feed(get,F):
     """(plates of the kill feed, their letters), full size, or None: the lines keep their dark ground and their own colours whatever lies behind them"""
@@ -95,8 +103,10 @@ def plate(get,F,q,n):
     ex=ey=0.
     for c,(dx,dy) in WHIP.items():
         if c<=F<c+6: e=(1-(F-c)/6.)**2; ex,ey=dx*e,dy*e
-    out=np.empty((H,W,3),np.float32); shutter(im,V,S,sh,.56*(0. if 217.5<q<221.6 else .22 if 199.5<q<=217.5 else 1.),LUT,out,ex,ey); return im,out      # the parachute's painted face stays sharp while the camera flies through it
+    out=np.empty((H,W,3),np.float32); shutter(im,V,S,sh,0. if 199.5<q<221.6 else SHUT(F),LUT,out,ex,ey); return im,out      # the parachute's painted face stays sharp while the camera flies through it
 WHIP={1520:(-120.,10.)}
+from clock import CUTS
+SHUT=lambda F: .12+.40*max([0.]+[1-min(abs(F+.5-c)/7.,1.) for c in CUTS if c<3500])
 def calm(get,k):
     """the game's banner flashes white for two frames after the last kill; under the glow it would be a bar of light"""
     im=get(k)
@@ -175,7 +185,7 @@ def skyof(l,n,q,th):
         if e[0]>-900: m=m*ss(x-(e[0]+(e[1]-e[0])*y[:,None]/800),0.,6.)
     return cv2.resize(m.astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR),S_
 # ---------------------------------------------------------------- snow in the air
-rng=np.random.default_rng(7); NF=17000; FL=rng.random((NF,3)); FS=rng.random((NF,4)); BX=np.array([26.,13.,26.])
+rng=np.random.default_rng(7); NF=9000; FL=rng.random((NF,3)); FS=rng.random((NF,4)); BX=np.array([26.,13.,26.])
 SPD=np.clip(cv2.GaussianBlur(cv2.medianBlur(np.nan_to_num(TRK[:,3]).astype(np.float32)[None],5),(0,0),9)[0]*1500,0,5.5)
 CAMZ=np.zeros((4162,3))
 for k in range(1,4162):
@@ -209,7 +219,7 @@ def strew(P,A,cx,cy,rx,ry):
                 if e<R+.8: v=al*(1-_s(e,R*.25,R+.8))*(1-min(L/12.,1.)*.85*(2*t-1)**2); A[y,x]=1-(1-A[y,x])*(1-v)
 # ---------------------------------------------------------------- light in the air
 def glow(l,p,k=1.):
-    s=cv2.resize(l,(480,270),interpolation=cv2.INTER_AREA); y=s@LUM; b=s*ss(y,.40,1.05)[...,None]; g=0
+    s=cv2.resize(l,(480,270),interpolation=cv2.INTER_AREA); y=s@LUM; b=s*ss(y,.80,1.6)[...,None]; g=0
     for sg,a in ((3,.34),(10,.36),(30,.42),(72,.42)): g=g+cv2.GaussianBlur(b,(0,0),sg)*a
     return g*p[21:24]*float(p[26])*k
 def rays(sk,x,y,col,k):
@@ -225,7 +235,7 @@ def shaft(l,d,col,k):
 _v=np.hypot((np.arange(W)[None]-960)/1100,(np.arange(H)[:,None]-540)/660); VIG=(1-.20*ss(_v,.62,1.25)).astype(np.float32)[...,None]; GR=[rng.normal(0,1,(H,W)).astype(np.float32) for _ in range(5)]
 def finish(l,F,p):
     x=l*VIG; x=np.where(x>.60,.60+.40*(1-np.exp(-(x-.60)/.40)),x); y=np.power(np.clip(x,0,1),1/2.2,dtype=np.float32)*255; g=np.roll(GR[F%5],(F*37%H,F*91%W),(0,1)); return np.clip(y+(g*1.5)[...,None]+.5,0,255).astype(np.uint8)
-RIME=(.40,.44,.48,.52,.56,.62,.70,.78,.86,.92,.92)      # winter comes a little closer with every kill
+RIME=(.40,.48,.56,.66,.76,.82,.86,.90,.93,.94,.94)      # winter comes a little closer with every kill
 LIFT=dict(A=(.90,.12),C=(1.34,-.36),D=(1.10,-.20),E=(.92,.02),F=(1.24,-.14),G=(1.18,-.14),H=(1.24,-.16))
 CX=np.concatenate([[0],np.cumsum(TRK[:,1])]); CY=np.concatenate([[0],np.cumsum(TRK[:,2])]); _uu,_vv=np.meshgrid((np.arange(960)*2+.5-960)/FX,(np.arange(540)*2+.5-540)/FY)
 _ST=T_+'steady.npz'; STEADY=np.load(_ST) if os.path.exists(_ST) else None      # made by steady.py
@@ -243,25 +253,26 @@ def far(kn,q,A):
     return o
 WAVE=38
 ICON=np.zeros((H,W,1),np.float32); ICON[420:705,318:500]=1; ICON=cv2.GaussianBlur(ICON,(0,0),14.)[...,None]
+#  scene: gamma of the large light (below 1 = dark places come up), clarity
+OPEN=dict(A=(.94,.14),C=(.50,.12),D=(.66,.07),E=(.94,.14),F=(.78,.14),G0=(.58,.14),G=(1.0,.16),H=(.72,.14))      # G0: the dark room before the jump out of the window
 def light(F):
-    i=max(j for j,(a,_) in enumerate(STEP) if a<=F); p1=pal(STEP[i][1]); p0=pal(STEP[i-1][1]) if i else p1.copy(); e,c=LIFT[src(F)[1]]
-    if src(F)[1]=='A': u=float(ss(src(F)[0],420,600)); e+=(1.-e)*u; c+=(-.02-c)*u
-    if src(F)[1]=='G': u=float(ss(src(F)[0],3108,3136)); e+=(.66-e)*u; c+=(-.22-c)*u          # out of the dark house in front of a pale wall: moonlight
-    p1[30]=RIME[i]; p0[30]=RIME[max(i-1,0)]
-    for p in (p0,p1):
-        p[24]*=e; p[25]+=c
-        if src(F)[1]=='G': p[0:3]*=1+(np.float32([.84,.95,1.14])-1)*u; p[3:6]*=1+(np.float32([.80,.94,1.20])-1)*u
-    return p0,p1,F-STEP[i][0],i
+    """(light before the kill, after it, frames since, number of the step, gamma and clarity)"""
+    i=max(j for j,(a,_) in enumerate(STEP) if a<=F); p1=pal(STEP[i][1]); p0=pal(STEP[i-1][1]) if i else p1.copy(); q,n=src(F); g,c=OPEN['G0' if n=='G' and F<2599 else n]
+    if n=='G': u=float(ss(q,3108,3136)); g=.60+(g-.60)*u          # the dark house, then the pale wall outside
+    if n=='H': g+=(.58-g)*float(ss(F,3176,3212))          # the room with the stairs is darker than the corridor before it
+    if F>=KILL['k10']: g+=(.56-g)*float(ss(F,KILL['k10'],KILL['k10']+34))
+    p1[30]=RIME[i]; p0[30]=RIME[max(i-1,0)]; return p0,p1,F-STEP[i][0],i,np.float32([g,c])
 ZE=dict(k1=3.6,k2=7.,k3=5.,k4=6.,k5=30.,k8=5.)
 DIM=.62; _sx=np.abs(np.arange(W)-961.); _sy=np.abs(np.arange(H)-850.5); STRIP=(.86*(1-ss(_sx,268.,322.))[None]*(1-ss(_sy,20.,25.))[:,None]).astype(np.float32); CAP10=None
 def words(l,q):
     import sign; o=sign.put(l,q,HUDM).astype(np.float32); return o,sign.OUT[0].astype(np.float32),sign.OUT[1]
 def frame(F,get):
-    q,n=src(F); sc=SC[n]; im,l=plate(get,F,q,n); wd=words(l,q) if n=='A' and q<204.4 else None; l=wd[0] if wd else l; p0,p1,t,i=light(F); a,th=view(n,q); kn=[k for k,v in KILL.items() if v<=F]; kn=kn[-1] if kn else None; hit=i>0 and kn is not None and KILL[kn]==STEP[i][0]
+    q,n=src(F); sc=SC[n]; im,l=plate(get,F,q,n); wd=words(l,q) if n=='A' and q<204.4 else None; l=wd[0] if wd else l; p0,p1,t,i,tone=light(F); a,th=view(n,q); kn=[k for k,v in KILL.items() if v<=F]; kn=kn[-1] if kn else None; hit=i>0 and kn is not None and KILL[kn]==STEP[i][0]
     r_=skyof(l,n,q,th); A,SK=r_ if r_ is not None else (None,None); su=sunat(n,q); sun=np.float32([su[0],su[1],1.]) if su else np.float32([0,0,0]); out=np.empty_like(l); D,Rw=ZERO,-1.
     if hit and t<WAVE: D=far(kn,q,A); Rw=.25+13.5*((t+1)/WAVE)**1.9
-    close=float(ss(q,204,213)) if n=='A' and q<219.6 else 0.; p0[24]*=1-.24*close; p1[24]*=1-.24*close      # its white face fills the picture: less light, less glow
-    p0[33]=p1[33]=(.26 if n=='G' else .62)*float(1-ss(t,WAVE*.6,WAVE)) if Rw>0 else 0.; fr=rime(wd[1] if wd else l,1.)
+    close=float(ss(q,204,213)) if n=='A' and q<219.6 else 0.; p0[24]*=1-.06*close; p1[24]*=1-.06*close      # its white face fills the picture: less light, less glow
+    p0[33]=p1[33]=dict(A=.34,C=.50,D=.30,E=.30,F=.26,G=.10,H=.26 if kn=='k9' else .40)[n]*float(1-ss(t,WAVE*.6,WAVE)) if Rw>0 else 0.; fr=rime(wd[1] if wd else l,1.)
+    if A is not None: a2=cv2.resize(A,(960,540),interpolation=cv2.INTER_AREA); nr=np.clip(cv2.blur(a2,(21,21))*9,0,1)*(1-a2); fr[...,0]=np.maximum(fr[...,0],cv2.resize(cv2.GaussianBlur(cv2.dilate(cv2.resize(fr[...,0],(960,540),interpolation=cv2.INTER_AREA),EL(13))*nr,(0,0),.8),(W,H),interpolation=cv2.INTER_LINEAR))
     if wd: fr[...,:2]*=1-wd[2][...,None]      # no frost and no coloured edge round the letters
     if n=='F':      # the rooms keep their colours, only the grass and trees behind the panes are white
         z=cv2.resize(l,(960,540),interpolation=cv2.INTER_AREA); g=np.sqrt(cv2.GaussianBlur(z,(0,0),1.5)); mx=g.max(-1); w=ss((mx-g.min(-1))/(mx+1e-5),.17,.28)*(mx>.42); w[290:]=0; w[:300,40:400]*=(np.mgrid[0:300,40:400][0]<205)
@@ -275,15 +286,17 @@ def frame(F,get):
         if CAP10 is None: CAP10=np.load(T_+'cap10.npy')
         l*=(1-STRIP*float(ss(q,4054,4062)))[...,None]; m=(CAP10*float(ss(q,4057,4064)))[...,None]; l=l*(1-m)+m*np.float32([.50,.50,.49])
     if get.feed is not None: A_,L_=get.feed; fr[...,:2]*=1-A_[...,None]; l*=(1-A_*(1-L_)*DIM)[...,None]
-    paint(l,A if A is not None else ZERO,SK if SK is not None else l,fr,D,Rw,float(t),p0,p1,np.float32([a,th,dict(A=.3,C=2.,D=2.6,E=3.4,F=0,G=0,H=4.6)[n]]),sun,PANO,.85 if n=='E' else .55 if n=='C' else 0.,out); u=min(t/WAVE,1.) if i else 1.; p=p0+(p1-p0)*u
+    N=np.empty_like(l); KP=strip(F); KP=KP if get.feed is None else np.maximum(KP,get.feed[0]); bright.sdr(bright.dezone(l,.93 if n=='E' else .5) if n in 'CE' else l,bright.HLG,bright.T02,bright.T09,N); ga,gb=bright.base(N)
+    Tg,Tr,cl=bright.tables(tone); bright.paint(l,N,ga,gb,Tg,Tr,bright.T22,bright.T45,cl,dict(A=1.20,C=1.12,D=1.10,E=1.0,F=1.14,G=1.14,H=1.10)[n],KP,A if A is not None else ZERO,SK if SK is not None else l,fr,D,Rw,float(t),p0,p1,np.float32([a,th,dict(A=.3,C=2.,D=2.6,E=3.4,F=0,G=0,H=4.6)[n]]),sun,PANO,out); u=min(t/WAVE,1.) if i else 1.; p=p0+(p1-p0)*u
     x=y=None
     if su: x=960+FX*math.tan(su[0]-a) if abs(su[0]-a)<1.2 else None; y=540-FY*math.tan(su[1]-th) if abs(su[1]-th)<1.2 else None
     if x is not None and y is not None and -700<x<W+700 and -500<y<H+300 and A is not None: out+=rays(A,x,y,p[18:21],.20)
-    if 'shaft' in sc and not (n=='H' and q<3712) and not (n=='G' and q>3150): out+=shaft(out,sc['shaft'],p[21:24],.55+(.6*u if F>=KILL['k10'] else 0))
+    if 'shaft' in sc and not (n=='H' and q<3712) and not (n=='G' and q>3150): out+=shaft(out,sc['shaft'],p[21:24],(.50+(.2*u if F>=KILL['k10'] else 0))*(1.-float(ss(np.float32(q),3122.,3149.)) if n=='G' else 1.))      # the beam fades as the camera comes up to the window, it does not go out
     pop=math.exp(-t/7.) if hit else 0.
     if sc['snow'] and not (1839<=q<1893) and not (n=='G' and q<3160) and not (n=='H' and q>3722):      # none in front of the dark tube of the scope
         P=flakes(F,q,n,(kn,KILL[kn],F-KILL[kn]) if kn in ZE and n==src(KILL[kn])[1] and F-KILL[kn]<90 else None); M=np.zeros((H,W),np.float32); strew(P,M,880.,900.,150.,300.); M=M[...,None]*sc['snow']*(1-float(ss(q,3694,3722)) if n=='H' else 1-float(ss(q,1833.5,1839)) if n=='E' and q<1839 else float(ss(q,1892,1905)) if n=='E' else 1.); out=out*(1-M)+M*np.float32(p[27:30])*.92
-    return fin(out,cv2.resize(glow(out,p,(1+.9*pop)*(1+.18*pop)*(1-.7*close)),(W,H),interpolation=cv2.INTER_LINEAR)  .astype(np.float32),1+.18*pop,VIG[...,0],np.roll(GR[F%5],(F*37%H,F*91%W),(0,1)),TONE)
+    return bright.fin(out,cv2.resize(glow(out,p,(1+.9*pop)*(1-.7*close)),(W,H),interpolation=cv2.INTER_LINEAR).astype(np.float32),1+.12*pop,bright.TAB,.13,HUDM,BUF)
+BUF=np.empty((H,W,3),np.float32)
 ZERO=np.zeros((H,W),np.float32); _x=np.arange(4096)/1023.; _x=np.where(_x>.60,.60+.40*(1-np.exp(-(_x-.60)/.40)),_x); TONE=(np.clip(_x,0,1)**(1/2.2)*255).astype(np.float32)
 @njit(cache=True,fastmath=True)
 def fin(l,g,k,vig,gr,tab):
@@ -303,6 +316,6 @@ if __name__=='__main__':
         while len(O)%c: O.append(O[0]*0)
         cv2.imwrite(sys.argv[2],np.vstack([np.hstack(O[i:i+c]) for i in range(0,len(O),c)]),[1,90])
     else:
-        a,b=int(sys.argv[2]),int(sys.argv[3]); os.makedirs('projects/ny27/at/pc',exist_ok=True); o=f'projects/ny27/at/pc/{a:05d}.mkv'; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','60','-i','-','-c:v','libx264','-preset','ultrafast','-crf','9','-pix_fmt','yuv444p','-threads','1',o+'.tmp.mkv'],stdin=subprocess.PIPE)
+        a,b=int(sys.argv[2]),int(sys.argv[3]); get=Get(b-a+6); os.makedirs('projects/ny27/at/pc',exist_ok=True); o=f'projects/ny27/at/pc/{a:05d}.mkv'; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','60','-i','-','-c:v','libx264','-preset','ultrafast','-crf','9','-pix_fmt','yuv444p','-threads','1',o+'.tmp.mkv'],stdin=subprocess.PIPE)
         for F in range(a,b): p.stdin.write(frame(F,get).tobytes())
         p.stdin.close(); p.wait(); os.replace(o+'.tmp.mkv',o)

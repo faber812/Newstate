@@ -10,7 +10,7 @@ FO='projects/ny27/lab/fonts/Archivo.ttf'
 _h=math.radians(31.); RG=np.array([math.cos(_h),-math.sin(_h),0.]); TB=math.radians(12.); NF=np.array([-math.sin(_h)*math.cos(TB),-math.cos(_h)*math.cos(TB),math.sin(TB)]); UP=np.array([math.sin(_h)*math.sin(TB),math.cos(_h)*math.sin(TB),math.cos(TB)])      # along the row, towards the reader, up (leaning back a little)
 P0=np.array([50.,66.,0.]); CAP=11.4; TH=1.7; WORDS=[('LAST',-24.5,'end'),('SUNSET',21.5,'start')]; SPAN=[]                       # the two words stand left and right of the parachute
 def build():
-    F=Face(FO,wght=850,wdth=64); RED=(.60,.040,.028); V=[]; SPAN.clear()
+    F=Face(FO,wght=850,wdth=64); RED=(.56,.050,.010); V=[]; SPAN.clear()
     for i,(t,at,how) in enumerate(WORDS):
         L,w=F.line(t,.045); w*=CAP; s0=at-w if how=='end' else at; SPAN.append((s0,s0+w)); a=solid(L,CAP,0,0,TH,RED,snow=.34,seed=2+i); a=(a[0]+np.float32([s0,0,0]),a[1],a[2]); V.append(a)
     v,n,c=[np.concatenate([a[i] for a in V]) for i in range(3)]; print('words',[tuple(round(x,1) for x in q) for q in SPAN]); keep=n[:,0,2]>-.9; v,n,c=fine(v[keep],n[keep],c[keep],.75); c=frost(v,n,c,(CAP*.999,CAP),.22); print(len(v),'triangles'); M=np.stack([RG,UP,NF]); return (v@M+P0).astype(np.float32),(n@M).astype(np.float32),c

@@ -15,9 +15,10 @@ def sound(p, sr=48000, mono=False, start=0.0, dur=None):
     y = np.frombuffer(b, np.float32); return y.copy() if mono else y.reshape(-1, 2).T.copy()
 
 
-def frames(p, w, h, start=0.0, n=None, vf=None, pix='rgb24', fps=None):
-    """Yield frames as arrays; seeking is frame-accurate."""
-    f = ','.join(x for x in (vf, f'fps={fps}' if fps else None, f'scale={w}:{h}:flags=lanczos+accurate_rnd') if x); c = 1 if pix == 'gray' else 3
+def frames(p, w, h, start=0.0, n=None, vf=None, pix='rgb24', fps=None, hdr=True):
+    """Yield frames as arrays; seeking is frame-accurate. HDR recordings of a phone come out as a normal bright picture (`hdr=False`: as stored)."""
+    from . import hdr as _hdr
+    f = ','.join(x for x in (_hdr.vf(p) if hdr else None, vf, f'fps={fps}' if fps else None, f'scale={w}:{h}:flags=lanczos+accurate_rnd') if x); c = 1 if pix == 'gray' else 3
     cmd = ['ffmpeg', '-v', 'error', '-ss', f'{start:.6f}', '-i', p, '-an', '-vf', f] + (['-frames:v', str(n)] if n else []) + ['-f', 'rawvideo', '-pix_fmt', pix, '-']; q = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=1 << 24)
     try:
         while len(b := q.stdout.read(w * h * c)) == w * h * c: yield np.frombuffer(b, np.uint8).reshape((h, w) if c == 1 else (h, w, 3))

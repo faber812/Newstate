@@ -80,3 +80,7 @@ Traps already paid for:
 - A sun that comes back in a later scene must stand lower than before. Write its height above the ground line for every scene next to each other.
 - End the last fight before the game piles its red banners over the caption. If the caption lies on the small map, take its letters from the median over time and lay them on a dark strip (`recipes/sunset_film/at.py`).
 - New words on a finished shot need no new render: turn the tone curve round, put the letters into the light, apply the curve again (`recipes/sunset_film/thanks.py`).
+- A recording with `color_transfer=arib-std-b67` is HDR. Taken as plain video its whites stop at 225 and its colours are pale, and every look put on top makes it darker. `python -m studio.hdr clip.mp4` shows both versions side by side.
+- Before sending, compare the mean light of every scene with the converted recording (`studio.hdr.vf`). A scene darker than the recording gets called dark, however good the mood is.
+- Tint without losing light: divide the tint by its own luminance. Lift dark rooms by the large light only (guided filter), keep the texture on top, or the picture goes milky.
+- Frost over whole meadows turns the picture grey, and every patch the mask misses looks like spilled paint. Let it sit on the lit blades only, and look at such an effect at full size, never on a small sheet.
