@@ -19,6 +19,9 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - The 70 s film in `recipes/kill_film` was approved and posted: that is the level, each next film needs a new main idea. Ideas are shown as finished pictures, not as text.
 - 10-15 s for a trial. The last picture thanks the viewers and asks for a follow, in English: THANKS FOR WATCHING, the nick, FOLLOW FOR MORE. The creator asked for this instead of WHERE NEXT?.
 - TikTok took the song out of the sunset film because it sat inside the file, and it squeezed the picture hard. So two files go out: the film with the song, and the same picture under 60 s with the game's sound only. Say from which second the song starts and on which picture its bass lands, so the creator can add it from TikTok's own library.
+- A film is a full edit of the footage itself: kills, joins and camera are worked on all the way through, not one effect in the background. Example edits are for their level and principle, the idea has to be our own.
+- Toy-like or giant objects are out: a brass shell that grows with every kill was called childish after two lines of text. Do not pitch ideas in words, show a finished moving piece of 5-10 s.
+- Footage arrives as a Drive link or in this chat. Other claude.ai chats and share links cannot be opened from here: ask for the link to the video itself. Drive's player shows a squeezed copy, the file is untouched.
 - On the island map School reads 67 and Pochinki reads 69. They are names like the others: same size and colour, no joke or question built on them.
 - Fights can be joined by island flights through clouds, shown places gold, the rest white. No question on the map unless the creator asks for one.
 

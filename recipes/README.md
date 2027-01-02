@@ -82,3 +82,29 @@ Copy the folder to `projects/<name>/at/`, replace `ny27` with that name, put the
 | Checks | `glit.py`, `jump.py`, `sync.py`, `full.py`, `pv.py`, `srcs.py` | odd and repeated frames, light jumps that the recording does not have, shots against muzzle flashes |
 
 Render in pieces of one beat (40 frames at 90 BPM), four workers take about 15 minutes for the whole film.
+
+## `turn_film/`: a full edit of 50 s, 9 kills, where every kill moves the world
+
+One idea: the world obeys the shots. Nothing is drawn or brought in from outside, every moving picture is put together from frames of the recording, and after a kill the world itself moves, each time in another way: it turns over into the next place, it loses its colours, a wall of the house falls out, the camera drops through the glass of a roof, time stands still, the storm is pushed away and the closing words grow out of a real hill. Four kills between them stay clean. The fights run at the speed of the recording. Sent on 2027-01-02, the creator's verdict is not in yet; the first 7 s alone got "fine for now".
+
+Copy the folder to `projects/<name>/`, replace `edit04` with that name, put the depth model and fonts into `lab/` and `cl/`, the nick into `NICK`. Frame numbers, outlines and places in the scripts belong to that one recording: they show the method and have to be found anew.
+
+| What you see | Files | Notes |
+|---|---|---|
+| Cut | `edl.py` `film.py` `out.sh` | 64 beats after the first kill, one offset per scene; a made frame in `pc/f/` goes before the recording, so a correction costs only its frames and a quarter of the film |
+| Working copies | `base.sh` `k4.py` `k4seq.py` | 1080p in normal colours for the film, single 4K frames wherever the camera comes closer than the recording did |
+| The interface as a layer that can lie still over a moving world | `hud4.py` `seethrough.py` `hud3.py` `hud9.py` `layer.py` `msg*.py` `capoff.py` | panels are see-through: picture = scene x T + C. Measured once over many frames, lifted off any frame, laid back over the made picture |
+| The world without interface and player | `clean.py` `wash.py` `pm.py` `fillin.py` `fill2.py` `donor.py` `me.py` `me2.py` `him3.py` `himsoft.py` `him9.py` | hidden places come from frames that really show them, the patch search only gets the rest |
+| Camera and shape of every place | `track4.py` `track5.py` `track9.py` `place.py` `dense.py` `rot.py` `compass.py` | pycolmap; free view and aiming are two lenses; the player's height gives metres |
+| The world turns over, the next fight hangs overhead | `turn.py` `cam.py` `melt.py` `piece.py` | one camera that only turns, so flat pictures are enough and nothing tears |
+| The colour leaves the world outwards from the enemy, only blood and red cloth stay | `k6a.py` to `k6w.py` `near.py` `strip54.py` | |
+| The wall of the room falls outwards and the country opens | `wallfit.py` `wallgeo.py` `rect.py` `wallmos.py` `walltex.py` `doorfix.py` `roommos.py` `valley.py` `valfill.py` `walls.py` | the wall is one flat picture with real openings, it lands on a beat with the recording's own blast |
+| Along an iron roof and through its broken glass into the next fight | `roofplane.py` `rooftex.py` `roofdive.py` `wallclean.py` | half a beat; background from ten recorded frames, each only where it really saw the place |
+| Time stands still at an explosion, the camera flies through the sight and round the man who was hit | `st_*.py` `mesh.py` | street, fences, fire, smoke and man are separate surfaces in metres; the free camera stays within about 25 degrees of the recorded view, beyond that missing backs show |
+| The storm of the zone is pushed out of the picture | `zone.py` `k9.py` | the violet veil is taken off as a veil, blocks show if it is done per pixel |
+| Take-off over the hill, words as solid letters that grow out of it with grass and dust | `hdep.py` `hill.py` `hill2.py` `hill3.py` `layers.py` `endclean.py` `endcam.py` `endpath.py` `signpos.py` `signtime.py` `sign3d.py` `endfilm.py` | triangles by `studio.raster`, 2 to 4 s a frame; Blender was ten times slower for the same picture |
+| Song made of the creator's two sounds | `align.py` `form.py` `songcut.py` | the slowed start is found inside the full song, which is then slowed by exactly the same amount |
+| Shots and song | `mixfilm.py` | |
+| Checks | `strip.py` `killsheet.py` `sheet.py` `diff.py` | every join in steps of two frames, every kill from the finished file |
+
+What cost the most time: holes. A camera that leaves its recorded path needs the ground under every button and behind the player. Look first at how much of a place the recording really shows, and choose the flight so that it stays there. Filling by mirroring is seen at once (it looks like an ink blot), and a cut-out of the player has to come from a frame without a caption over him.

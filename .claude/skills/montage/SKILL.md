@@ -89,3 +89,7 @@ Traps already paid for:
 - Frost over whole meadows turns the picture grey, and every patch the mask misses looks like spilled paint. Let it sit on the lit blades only, and look at such an effect at full size, never on a small sheet.
 - A look pushes the game's own banners too: a red one under a blue night turns hot pink. Look at the interface round every kill at full size and take such a band back to its own colour.
 - An effect that lives only in one part of a scene (beams from a window) must fade in and out. `recipes/sunset_film/jump.py` finds every place where the light jumps and the recording does not.
+- Panels of the game are see-through: picture = scene x T + C. Measure both once and lift the panel off (`recipes/turn_film/seethrough.py`); painting over it leaves a patch that stands still while the world moves.
+- Before a camera leaves its recorded path, check what the recording really shows there. Fill hidden ground from frames that saw it; mirrored or stretched edges are noticed at once. Keep within about 25 degrees of the recorded view.
+- Encoding at a fixed quality can double the file. Cap it (`-crf 16 -maxrate 25M`): 50 s stay near 150 MB, which the phone and TikTok take.
+- Made frames fill the disk. Delete the work folders of films that are posted before starting the next one.
