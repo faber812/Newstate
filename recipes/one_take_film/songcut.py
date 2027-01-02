@@ -1,14 +1,18 @@
-"""The film's song: bars 40-63 of the file, then on beat 96 on with bar 72 to the last question.  -> song/film.wav (48 kHz float)"""
+"""The film's song: first chorus from the word before its bar line, its closing question and the riff after it, then, one beat before a cymbal, over into the
+last two choruses and on to the song's own end.  Everything lies by the ATTACK of the drums, not by the beat tracker's grid (that one sits 26-32 ms late).
+-> song/film.wav (48 kHz float), time 0 = film frame -9"""
 import sys; sys.path[:0]=['projects/bad05','.']
 import numpy as np,soundfile as sf
-from scipy.signal import fftconvolve,butter,sosfiltfilt
 from studio.video import sound
-from edl import *
-SR=48000; D='/home/user/Newstate/projects/bad05/song/'; x=sound(D+'song.m4a',SR); n=int((N/60+1)*SR); out=np.zeros((2,n),np.float32)
-tj=F(96)/60; s64=SONG0+tj; s72=BAR0+BAR*72; print('jump at %.3f s: song %.3f (bar %.3f) -> %.3f'%(tj,s64,(s64-BAR0)/BAR,s72))
-so=butter(4,[45,2500],'bandpass',fs=SR,output='sos'); cutp=lambda t0,d:sosfiltfilt(so,x[:,int(t0*SR):int((t0+d)*SR)].mean(0))
-# the beat before the jump against the beat before bar 72: shift that lies best
-r=cutp(s64-BAR/4,BAR/4+.25); L=int(.03*SR); c=cutp(s72-BAR/4-.03,BAR/4+.25+.06); k=fftconvolve(c,r[::-1],'valid'); j=int(np.argmax(k))-L; w=c[j+L:j+L+len(r)]; v=float((w*r).sum()/np.linalg.norm(w)/np.linalg.norm(r)); g=np.sqrt((r**2).mean()/(w**2).mean()); print('shift %.1f ms, alike %.3f, gain %.2f dB'%(j/SR*1000,v,20*np.log10(g)))
-s72+=j/SR if abs(j/SR)<.012 else 0
-k=int(tj*SR); f=int(.018*SR); pre=int(.012*SR); k-=pre; a=x[:,int(SONG0*SR):int(SONG0*SR)+k+f]; out[:,:k]=a[:,:k]; r=np.linspace(0,1,f); b=x[:,int(s72*SR)-pre:int(s72*SR)-pre+n-k]; m=min(b.shape[1],n-k); out[:,k:k+m]=b[:,:m]; out[:,k:k+f]=a[:,k:k+f]*np.cos(r*np.pi/2)+b[:,:f]*np.sin(r*np.pi/2)
-sf.write(D+'film.wav',out.T,SR,subtype='FLOAT'); e=[10*np.log10((out[:,int(F(u)/60*SR):int(F(u+1)/60*SR)]**2).mean()+1e-9) for u in range(0,113)]; print('level by beats',' '.join('%d'%round(v) for v in e)); print('length',out.shape[1]/SR)
+from edl import F,BAR0,BAR
+SR=48000; D='/home/user/Newstate/projects/bad05/song/'; PRE=9; LEN=3642/60
+ATT1,ATT2=-.026,-.031                                   # where the drums strike against the grid in the two parts
+def tf(b): return (F(b)+PRE)/60                          # film second of a beat
+S1=BAR0+BAR*32+ATT1-tf(0); S2=BAR0+BAR*104+ATT2-tf(48)   # song second at film second 0, before and after the join
+JOIN=47                                                  # beat on which the song goes on with the last choruses
+if __name__=='__main__':
+    x=sound(D+'song.m4a',SR); n=int((LEN+.5)*SR); t=tf(JOIN); f=int(.014*SR); k=int((t-.019)*SR); take=lambda s:(lambda i:np.pad(x[:,max(i,0):max(i,0)+n],((0,0),(0,n-x[:,max(i,0):max(i,0)+n].shape[1]))))(int(round(s*SR)))
+    a,b=take(S1),take(S2); w=np.zeros(n); w[k:k+f]=np.linspace(0,1,f); w[k+f:]=1; out=a*np.cos(w*np.pi/2)+b*np.sin(w*np.pi/2); g=int(.006*SR); out[:,:g]*=np.linspace(0,1,g)
+    sf.write(D+'film.wav',out.T.astype(np.float32),SR,subtype='FLOAT')
+    print('song from %.3f s; at %.3f s of the film from %.3f to %.3f; last word at film %.3f s = song %.3f'%(S1,t,S1+t,S2+t,tf(112),S2+tf(112)))
+    e=[10*np.log10((out[:,int(tf(u)*SR):int(tf(u+1)*SR)]**2).mean()+1e-9) for u in range(0,113)]; print('level by beats',' '.join(('| ' if i%8==0 else '')+'%d'%round(v) for i,v in enumerate(e)))

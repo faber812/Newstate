@@ -2,11 +2,24 @@
 
   python -m studio.beats song.wav --out music.json [--start 0 --end 46]
 Cut on `bars`, put kills on `hits` or `beats`, save the biggest move for a `drop`.
+The grid sits on the body of the bass drum. `attack_ms` says how far before it (minus) the drums are first heard: lay the song so
+that this moment, not the grid, falls on the frame of the kill, or the sound runs ahead of the picture.
 """
 import argparse, json
 import numpy as np, librosa
-from scipy.signal import find_peaks
+from scipy.signal import butter, find_peaks, sosfiltfilt
 from .video import sound
+
+
+def attack(path, beats, sr=44100, w=90):
+    """ms from the beat grid to the first sound of the drums: the bright part of the song folded over all beats"""
+    y = sound(path, sr, True); e = np.convolve(sosfiltfilt(butter(2, [2000, 12000], 'bandpass', fs=sr, output='sos'), y) ** 2, np.ones(88) / 88, 'same'); R = sr // 1000; o = []
+    for t in beats:
+        i = int((t - w / 1000) * sr); c = e[i:i + 2 * w * R]
+        if i >= 0 and len(c) == 2 * w * R and c.mean() > 0: o.append(c.reshape(-1, R).mean(1) / c.mean())
+    if len(o) < 8: return None
+    c = 10 * np.log10(np.mean(o, 0) + 1e-9); q = w // 2; lo = np.median(c[:q]); hi = c[q:w + 20].max()
+    return int(np.where(c[q:] > (lo + hi) / 2)[0][0] + q - w) if hi - lo > 2 else None
 
 
 def analyse(path, start=0.0, end=None):
@@ -35,9 +48,9 @@ def analyse(path, start=0.0, end=None):
         if i > w // 2 and i + w < len(rms): drops.append((float(20 * np.log10((lrms[i:i + w].mean() + 1e-6) / (lrms[max(i - w, 0):i].mean() + 1e-6)) * .6 + e(i, i + w) - e(max(i - w, 0), i)), float(t)))
     drops = [{'t': round(t + start, 3), 'jump_db': round(s, 1)} for s, t in sorted(drops, reverse=True)[:5] if s > 2.0]
     r = lambda a: [round(float(x) + start, 3) for x in a]
-    return {'song': path, 'tempo': round(tempo, 2), 'beats': r(beats), 'bars': r(bars), 'hits': [{'t': round(p / fr + start, 3), 's': round(float(h / mx), 2)} for p, h in zip(pk, pr['peak_heights'])], 'drops': drops, 'energy_db': [round(float(db[int(t * fr)]), 1) for t in np.arange(0, len(db) / fr - .01, 1.0)]}
+    return {'song': path, 'tempo': round(tempo, 2), 'attack_ms': attack(path, r(beats)), 'beats': r(beats), 'bars': r(bars), 'hits': [{'t': round(p / fr + start, 3), 's': round(float(h / mx), 2)} for p, h in zip(pk, pr['peak_heights'])], 'drops': drops, 'energy_db': [round(float(db[int(t * fr)]), 1) for t in np.arange(0, len(db) / fr - .01, 1.0)]}
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('song'); a.add_argument('--out', default='music.json'); a.add_argument('--start', type=float, default=0); a.add_argument('--end', type=float); o = a.parse_args()
-    m = analyse(o.song, o.start, o.end); json.dump(m, open(o.out, 'w')); print(f"{m['tempo']} BPM, {len(m['beats'])} beats, {len(m['bars'])} bars, {len(m['hits'])} bass hits; drops {m['drops']}\nenergy/s {m['energy_db']}")
+    m = analyse(o.song, o.start, o.end); json.dump(m, open(o.out, 'w')); print(f"{m['tempo']} BPM, {len(m['beats'])} beats, {len(m['bars'])} bars, {len(m['hits'])} bass hits, drums first heard {m['attack_ms']} ms from the grid; drops {m['drops']}\nenergy/s {m['energy_db']}")

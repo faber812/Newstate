@@ -6,7 +6,7 @@ description: Turn a gameplay recording and a song into a finished short film (10
 Work in `projects/<name>/` (git-ignored). `PY=~/.studio/venv/bin/python`, always from the repository root. If `~/.studio` is missing, run `bash setup.sh erangel` first.
 
 1. **Bring it in.** `$PY -m studio.intake "<link or file>" --name <name>`, song into `projects/<name>/song/`. Copy `projects/_template/brief.md` and fill it from what the user said. Look at the contact sheets.
-2. **Read the song.** `$PY -m studio.beats song.m4a --out music.json`. If the user named the words to start from, find them on the separated vocal and put the cut in the quiet gap right before the first word.
+2. **Read the song.** `$PY -m studio.beats song.m4a --out music.json`. If the user named the words to start from, find them on the separated vocal and put the cut in the quiet gap right before the first word. Otherwise map the form first (where every chorus begins, where the song ends) and open on a chorus. The drums are heard `attack_ms` before the grid: that moment belongs on the frame of the kill.
 3. **Find the fights.** `$PY -m studio.scout projects/<name>/src.mp4`, then look at `fights.jpg`. Take bright scenes with a visible enemy, room before the first shot and 0.5 s after the kill.
 4. **One idea.** Write the timeline as a table: video time, picture, which beat it lands on. Kills go on beats by choosing the in-point, not by speeding the fight up. Show the idea in two lines and go on without waiting unless the user asked to choose.
 5. **Try the big move cheaply.** Stills first, then a small preview. `studio.world still` takes seconds, a full flight takes 15 minutes. Fix composition on stills.
@@ -93,3 +93,5 @@ Traps already paid for:
 - Before a camera leaves its recorded path, check what the recording really shows there. Fill hidden ground from frames that saw it; mirrored or stretched edges are noticed at once. Keep within about 25 degrees of the recorded view.
 - Encoding at a fixed quality can double the file. Cap it (`-crf 16 -maxrate 25M`): 50 s stay near 150 MB, which the phone and TikTok take.
 - Made frames fill the disk. Delete the work folders of films that are posted before starting the next one.
+- Before the cut of a song is settled, check four moments of it against the picture: the first second (words whole, nothing quiet), the biggest kill (a cymbal or the title word on it), the longest walk (the breath of the song) and the last frame (the song's own ending). Level by beats shows holes, the separated voice shows where the words lie.
+- Guns with a silencer are 12 to 15 dB quieter in the recording and vanish under a song. Raise their pieces alone, from silence to silence, and compare every kill with the song at 1.5 to 9 kHz. An explosion needs the opposite.

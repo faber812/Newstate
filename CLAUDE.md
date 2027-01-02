@@ -5,7 +5,7 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 
 ## What the creator always wants
 - The whole game frame, stretched to 1920x1080. Never crop the sides, never zoom the gameplay.
-- Song from the very first frame, from the word they name, not trimmed after it. No word named: start one bar before the main part, never on a quiet intro. The song stands slightly above the shots, but the whole is not loud (about -14 LUFS). Sound is the song and the game only: voice chat and old music come out of the recording, shots stay and never stop or stutter.
+- Song from the very first frame, from the word they name, not trimmed after it. No word named: open on the chorus, its best-known words whole from the first frame. A quiet intro, a riff or a verse at the start was sent back as a badly chosen song. Sung words and cymbals fall on kills, and the film ends on the song's own last words, not on a fade. The song stands slightly above the shots, but the whole is not loud (about -14 LUFS). Sound is the song and the game only: voice chat and old music come out of the recording, shots stay and never stop or stutter.
 - Fights run at the speed of the recording. Slow motion after a kill was called lag.
 - Fights play whole. Only the blurred joins baked into the recording go; a scene cut down to a stub gets rejected. Every kill is seen from the first shot to the feed line and the caption, and both stay readable under any effect.
 - Best opening so far: the camera falls from the map in 3D right onto the creator driving, then the first fight starts.
@@ -32,6 +32,6 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - It is public. Never commit footage, songs, game maps, Drive links, nicks or anything personal. `projects/*` is ignored except the template.
 - Run tools from the repository root with `~/.studio/venv/bin/python -m studio.<tool>`; each prints its help with `-h`.
 - Phone recordings are HDR. Read as stored they come out grey and dim: `studio.video.frames` converts them, any ffmpeg call of your own needs the filter from `studio.hdr.vf(path)` first.
-- Count shots in frames, not seconds. Song beats come from `studio.beats`, never by eye.
+- Count shots in frames, not seconds. Song beats come from `studio.beats`, never by eye; lay the song by its `attack_ms`, the grid alone made the music run 30 ms ahead of the kills.
 - Nobody here can hear. Check sound by measurement and tell the user it needs their ear.
 - Nothing goes to the user until `studio.qa` passes and the critic has seen it.
