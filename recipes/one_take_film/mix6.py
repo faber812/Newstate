@@ -8,7 +8,7 @@ from edl import KILLS
 from studio.mix import limit
 from studio.video import sound
 from sndlist import SND
-# guns with a silencer: 12-15 dB quieter in the recording than the rest, raised so that their kills are heard (recorded frames from-to, dB); both places begin and end in silence
+# two fights with a quiet gun: 12-15 dB below the rest in the recording, raised so that their kills are heard (recorded frames from-to, dB); both places begin and end in silence
 UP=[(3680,3805,8.),(3995,4160,8.)]
 SR=48000; P='/home/user/Newstate/projects/bad05/'; LAG=4.7; PRE=9; N=3642; LEN=N/60; n=int(LEN*SR)
 def game():

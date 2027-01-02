@@ -94,4 +94,4 @@ Traps already paid for:
 - Encoding at a fixed quality can double the file. Cap it (`-crf 16 -maxrate 25M`): 50 s stay near 150 MB, which the phone and TikTok take.
 - Made frames fill the disk. Delete the work folders of films that are posted before starting the next one.
 - Before the cut of a song is settled, check four moments of it against the picture: the first second (words whole, nothing quiet), the biggest kill (a cymbal or the title word on it), the longest walk (the breath of the song) and the last frame (the song's own ending). Level by beats shows holes, the separated voice shows where the words lie.
-- Guns with a silencer are 12 to 15 dB quieter in the recording and vanish under a song. Raise their pieces alone, from silence to silence, and compare every kill with the song at 1.5 to 9 kHz. An explosion needs the opposite.
+- Some guns are 12 to 15 dB quieter in the recording than the others (most likely a silencer) and vanish under a song. Raise their pieces alone, from silence to silence, and compare every kill with the song at 1.5 to 9 kHz. An explosion needs the opposite.
