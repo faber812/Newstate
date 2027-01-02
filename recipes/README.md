@@ -108,3 +108,26 @@ Copy the folder to `projects/<name>/`, replace `edit04` with that name, put the 
 | Checks | `strip.py` `killsheet.py` `sheet.py` `diff.py` | every join in steps of two frames, every kill from the finished file |
 
 What cost the most time: holes. A camera that leaves its recorded path needs the ground under every button and behind the player. Look first at how much of a place the recording really shows, and choose the flight so that it stays there. Filling by mirroring is seen at once (it looks like an ink blot), and a cut-out of the player has to come from a frame without a caption over him.
+
+## `one_take_film/`: a full edit of 60 s, 11 fights, where the camera never stops
+
+One idea: a single take. The camera leaves one fight through a real thing of the game and is already in the next: the opponent's eyes, a window, a wreck, a door, the glass of a sight, an arch of a bridge. The interface stays where it is while the world behind it changes. The film opens with the nick as a big sign of light bulbs that stands in the field and lights up on the first beat; the same sign closes it with the last words, its lamps go out and the last frame runs into the first. The lamps come back twice in between: on the arches of a bridge and as the tiles of a floor that light up under the man. The fights run at the speed of the recording. Made on 2027-01-02, the creator's verdict is not in yet.
+
+Copy the folder to `projects/<name>/`, replace `bad05` with that name, take `dep.py` and `mesh.py` from `turn_film/` and `sam.py` from `kill_film/` (folders `edit04` and `film02` in the paths), put fonts, RIFE and the depth model into `lab/`, the nick into `NICK`. Frame numbers and outlines belong to that one recording.
+
+| What you see | Files | Notes |
+|---|---|---|
+| Cut | `edl.py` `film.py` `out5.sh` `base.sh` `sheet.py` | one offset per scene, kills on beats; a made frame in `f/` goes before the recording, the film is put together from eight parts |
+| The same fight from both cameras | `trk2.py` `trk2m.py` `trk2r.py` `duel.py` `pair.py` `both.py` | both recordings solved in one place (pycolmap), the offset between them from the hits |
+| From the creator's shoulder to the opponent's | `glide.py` `field.py` `ground.py` `groundtex.py` `gfill.py` `caralign.py` `bcar.py` `cleana.py` `seg.py` `segb.py` | field and cars are surfaces in metres, half a second of flight, then the opponent's live picture |
+| The other camera without the overlays of a stream | `his2.py` `crop.py` `hisview.py` `smooth1.py` | the picture is cut to the film's shape; a jump of that player's network is spread over ten frames |
+| Whip along a wall, back through a window, hard cut on a beat | `joins.py` `plate.py` `winsr.py` | drawn leaves over the picture looked cheap, one clean cut on the beat was better |
+| Through an opening into the next fight | `dive.py` `bunk.py` `capm.py` `foot.py` `hudfoot.py` `hudtc.py` `drv.py` `unbox.py` | one depth map gives the walls, the opening is a polygon, the next scene already runs behind it; feed line and caption stay readable on their places |
+| A landing that does not stop | `lead.py` | where the next scene starts at a hard cut there is nothing recorded before it. Its first picture is led in at the speed the recording then goes on with; three frames of standstill read as lag |
+| The next place behind a ring of light, into the sight, into the window that was just shot | `wave.py` `scope67.py` `zoom14.py` `run8.py` | `zoom14.py`: four recorded pictures of the same wall, each closer, so the flight never runs out of pixels |
+| Arches of a bridge light up towards the horizon, the lamps turn into streaks when the camera takes off | `arch1.py` `brtrk.py` `brz.py` `brl.py` | vanishing point and equal spacing give the geometry, one plane of road gives the camera. Small lamps with a clear core, light only on dark steel and road, interface untouched |
+| A tiled floor as lamps under the man | `orient.py` `manh.py` `tilecal.py` `tile2.py` to `tile8.py` `seam9.py` `plan.py` `topmap.py` `cal3.py` `lit2.py` | the camera must sit on the tiles to a pixel: direction from straight lines, place from the pattern, last touch from the dark seams. Light on walls and the man comes from the map of the floor |
+| The sign and the closing boards | `sign6.py` `scam.py` `cam1.py` `end.py` `endbg.py` `endmap.py` `ban*.py` `banner.py` | bulbs are geometry, glow and light on the grass are added in the picture; the game's red banner is taken off as a veil |
+| Song, shots | `songcut.py` `mix5.py` `sndlist.py` `form.py` | the song starts on its own first question, one jump on a bar line; a second sound file without the song |
+| Shots on their own frames | `lag.py` `shots.py` | this recorder writes the sound 78 ms behind the picture. Three signs agree on it: the hits round every kill, the recoil of single shots, the ammo counter. One shift of the whole game sound cures it; measure it anew for every recording before the mix |
+| Checks | `steps.py` `over.py` `fs.py` `kstrip.py` `motion.py` | `steps.py` prints how far every frame moves against the one before: repeats, standstills at a landing and jumps are seen at once. Run it on the joined film before the final encode |

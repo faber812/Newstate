@@ -24,6 +24,8 @@ To make a video, use the `montage` skill. Tools live in `studio/`; `bash setup.s
 - Toy-like or giant objects are out: a brass shell that grows with every kill was called childish after two lines of text. Do not pitch ideas in words, show a finished moving piece of 5-10 s.
 - Footage arrives as a Drive link or in this chat. Other claude.ai chats and share links cannot be opened from here: ask for the link to the video itself. Drive's player shows a squeezed copy, the file is untouched.
 - On the island map School reads 67 and Pochinki reads 69. They are names like the others: same size and colour, no joke or question built on them.
+- When one fight exists from two cameras (the creator's own and the opponent's), cut between them and make the changes of camera the best joins of the film. Nothing of a stream's overlays or of another player's nick is made bigger or coloured.
+- No standstill where a flight lands: the next scene is led in at the speed it goes on with (`recipes/one_take_film/lead.py`, check with `steps.py`).
 - Fights can be joined by island flights through clouds, shown places gold, the rest white. No question on the map unless the creator asks for one.
 
 ## Rules for this repository

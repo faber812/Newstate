@@ -1,0 +1,4 @@
+"""the window of the green room in four times finer pixels  -> pl/win4.png (film box 700,40..1440,640 at x2.6)"""
+import sys,cv2,numpy as np,time; sys.path[:0]=['projects/bad05','.']
+from sr import sess
+t=time.time(); f=cv2.imread('projects/bad05/pl/a1495.png'); x0,y0,x1,y1=700,40,1440,640; g=f[y0:y1,x0:x1]; s=sess('sr_gen.onnx',2); a=cv2.resize(g,(560,455),interpolation=cv2.INTER_AREA)[...,::-1].astype(np.float32)/255; y=s.run(None,{'in':a.transpose(2,0,1)[None].copy()})[0][0].transpose(1,2,0)[...,::-1]*255; W=(int((x1-x0)*3),int((y1-y0)*3)); y=cv2.resize(y.astype(np.float32),W,interpolation=cv2.INTER_AREA); o=cv2.resize(g.astype(np.float32),W,interpolation=cv2.INTER_CUBIC); lo=cv2.GaussianBlur(y,(0,0),8); y=y-lo+cv2.GaussianBlur(o,(0,0),8); cv2.imwrite('projects/bad05/pl/win3.png',np.clip(y,0,255).astype(np.uint8)); print(y.shape,'%.0fs'%(time.time()-t))
